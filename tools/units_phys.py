@@ -126,7 +126,7 @@ Q["6.3"] = [
   "Specific latent heat is the energy to change the state of 1 kg of a substance with no change in temperature."),
  ("6.3.2.3", "How much energy is needed to melt 2 kg of ice? (energy = mass x specific latent heat; L = 334 000 J/kg)", "668 000 J", ["167 000 J", "334 002 J", "66 800 J"],
   "2 x 334 000 = 668 000 J."),
- ("6.3.2.3", "On a heating graph, why is the line flat while ice melts?", "Energy breaks the forces between particles, so the temperature does not change", ["The heater has been turned off for a short time", "The ice is losing energy to the room around it", "The thermometer has stopped working properly"],
+ ("6.3.2.3", "On a heating graph, why is the line flat while ice melts?", "Energy breaks the forces between particles, so the temperature does not change", ["The heater has been turned off for a short time, so no energy goes in", "The ice is losing energy to the cold room around it as fast as it gains it", "The thermometer has stopped working properly because it is in ice"],
   "During a change of state, energy changes the internal energy without raising the temperature."),
  ("6.3.3.1", "What happens to gas particles when the temperature increases?", "They move faster on average", ["They move more slowly", "They get bigger in size", "They stop moving at all"],
   "Temperature is linked to the average kinetic energy of the particles."),
