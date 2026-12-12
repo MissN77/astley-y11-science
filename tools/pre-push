@@ -1,0 +1,4 @@
+#!/bin/sh
+# Blocks a push if any answer key, mark scheme or spec tag fails the audit.
+cd "$(git rev-parse --show-toplevel)" && python3 tools/build_bank.py >/dev/null || { echo "Audit failed: run python3 tools/build_bank.py"; exit 1; }
+git diff --quiet data.js || { echo "data.js is out of date: commit the rebuilt file"; exit 1; }

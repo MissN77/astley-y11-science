@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="author" content="Brenda Hayles">
+<title>Year 11 Science Check-in</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Open+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--teal:#1B4D5C;--green:#1A8A7D;--pink:#F5A898;--lav:#D4C2DF;--mint:#B8D8D0;--gold:#E8D48A;--cream:#FAF5EE;--ink:#1d2b30;--muted:#5b6b70;--ok:#1A8A7D;--bad:#c0392b;--card:#fff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--cream);color:var(--ink);font:16px/1.5 "Open Sans",system-ui,sans-serif}
+header{background:var(--teal);color:#fff;padding:14px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+header h1{font:800 18px Montserrat,sans-serif;margin:0;letter-spacing:.02em;text-transform:uppercase}
+header small{opacity:.85}
+main{max-width:760px;margin:0 auto;padding:16px}
+h2{font:800 22px Montserrat,sans-serif;color:var(--teal);margin:8px 0 6px;text-transform:uppercase}
+h3{font:700 17px Montserrat,sans-serif;color:var(--teal);margin:14px 0 6px}
+.muted{color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.card{background:var(--card);border-radius:12px;padding:14px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.unit{cursor:pointer;border-top:6px solid var(--mint)}
+.unit[data-s="Chemistry"]{border-top-color:var(--pink)}.unit[data-s="Physics"]{border-top-color:var(--gold)}.unit[data-s="Biology"]{border-top-color:var(--mint)}
+.unit b{display:block;font:700 16px Montserrat,sans-serif;color:var(--teal)}
+.tag{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:99px;background:var(--lav);margin-top:6px}
+.steps{display:grid;gap:10px}
+.step{display:flex;gap:12px;align-items:flex-start;background:#fff;border-radius:12px;padding:12px 14px;cursor:pointer;border:2px solid transparent}
+.step:hover{border-color:var(--mint)}
+.num{flex:0 0 34px;height:34px;border-radius:50%;background:var(--teal);color:#fff;display:grid;place-items:center;font:800 15px Montserrat,sans-serif}
+.step b{font:700 16px Montserrat,sans-serif;color:var(--teal)}
+.best{font-size:13px;color:var(--green);font-weight:600}
+button,.btn{font:700 15px Montserrat,sans-serif;border:0;border-radius:10px;padding:12px 16px;background:var(--green);color:#fff;cursor:pointer}
+button.ghost{background:#fff;color:var(--teal);border:2px solid var(--teal)}
+button:disabled{opacity:.5;cursor:default}
+.opt:disabled{opacity:1;color:var(--ink)}
+.opts{display:grid;gap:8px;margin:12px 0}
+.opt{text-align:left;background:#fff;color:var(--ink);border:2px solid #d9e3e1;font:600 16px "Open Sans",sans-serif}
+.opt.right{border-color:var(--ok);background:#e6f4f1}.opt.wrong{border-color:var(--bad);background:#fbeaea}
+.fb{border-radius:10px;padding:10px 12px;margin:8px 0}
+.fb.ok{background:#e6f4f1}.fb.no{background:#fbeaea}
+.bar{height:8px;background:#e3e9e8;border-radius:99px;overflow:hidden;margin:6px 0 12px}.bar i{display:block;height:100%;background:var(--green)}
+input,select,textarea{font:16px "Open Sans",sans-serif;width:100%;padding:10px;border:2px solid #cfdcd9;border-radius:10px;background:#fff}
+textarea{min-height:120px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.flash{min-height:150px;display:grid;place-items:center;text-align:center;font:700 22px Montserrat,sans-serif;color:var(--teal);cursor:pointer;background:#fff;border-radius:14px;padding:18px;border:3px solid var(--mint)}
+.flash.back{font:400 18px "Open Sans",sans-serif;color:var(--ink);border-color:var(--gold)}
+.pt{display:flex;gap:10px;align-items:flex-start;background:#fff;border-radius:10px;padding:10px;margin:6px 0}
+.pt input{width:22px;height:22px;flex:0 0 22px;margin-top:2px}
+.model{background:#fff7dd;border-radius:10px;padding:12px;margin:10px 0}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}
+a{color:var(--teal)}
+footer{text-align:center;color:var(--muted);font-size:13px;padding:24px 16px}
+</style>
+</head>
+<body>
+<header><h1>Year 11 Science</h1><small id="who"></small></header>
+<main id="app"></main>
+<footer>AQA GCSE Combined Science (8464), Foundation tier</footer>
+<script src="data.js"></script>
+<script>
+const SB = "https://pimhwskthibxkpfjlkfu.supabase.co", KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBpbWh3c2t0aGlieGtwZmpsa2Z1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODE2NDEzNjksImV4cCI6MjA5NzIxNzM2OX0.urlGrk-K0o7H3Us3sOizvZ4-S8SAB2uULHAGGYro4RY";
+const D = window.APP_DATA, $ = s => document.querySelector(s), app = $("#app");
+const CLASSES = ["11X/Sc1", "11X/Sc2", "11X/Sc3", "11Y/Sc1", "11Y/Sc2", "11Y/Sc3"];
+const store = { get(k, d) { try { return JSON.parse(localStorage.getItem("ay11_" + k)) ?? d } catch { return d } },
+                set(k, v) { try { localStorage.setItem("ay11_" + k, JSON.stringify(v)) } catch {} } };
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]] } return a }
+const unitBy = c => D.units.find(u => u.code === c);
+
+function log(unit, activity, item, score, total, wrong, answer) {
+  const me = store.get("me", null); if (!me) return;
+  fetch(SB + "/rest/v1/astley_y11_results", { method: "POST", headers: { apikey: KEY, Authorization: "Bearer " + KEY, "Content-Type": "application/json", Prefer: "return=minimal" },
+    body: JSON.stringify({ pupil: me.name, class: me.cls, unit, activity, item: item || null, score, total, wrong: wrong && wrong.length ? wrong : null, answer: answer ? answer.slice(0, 3000) : null }) }).catch(() => {});
+}
+function saveBest(key, score, total) { const b = store.get("best", {}); const p = Math.round(100 * score / total); if (!(key in b) || p > b[key]) { b[key] = p; store.set("best", b) } }
+const best = key => store.get("best", {})[key];
+
+// Short answer marker: a point is suggested when all words of any one group appear. Mirrors tools/build_bank.py.
+const SUBS = { "₀":"0","₁":"1","₂":"2","₃":"3","₄":"4","₅":"5","₆":"6","₇":"7","₈":"8","₉":"9","⁰":"0","¹":"1","²":"2","³":"3","⁴":"4","⁵":"5","⁶":"6","⁷":"7","⁸":"8","⁹":"9","ₙ":"n","₊":"+","₋":"-","×":"x","÷":"/" };
+const norm = t => " " + t.replace(/[₀-₉⁰¹²³⁴-⁹ₙ₊₋×÷]/g, c => SUBS[c] || c).toLowerCase().replace(/\s+/g, " ") + " ";
+function has(a, tok) { tok = norm(tok).trim(); if (/^[\d./ ]+$/.test(tok)) return new RegExp("(?<![\\w.])" + tok.replace(/[.*+?^${}()|[\]\\/]/g, "\\$&") + "(?!\\d|\\.\\d)").test(a); return a.includes(tok) }
+const pointMet = (ans, groups) => { const a = norm(ans); return groups.some(g => g.every(w => has(a, w))) };
+
+function signIn() {
+  const me = store.get("me", {});
+  app.innerHTML = `<h2>Welcome</h2><p class="muted">Type your first name and the first letter of your surname, then pick your class. Your teacher will see your scores.</p>
+  <div class="card"><label>Name (for example Amira K)<input id="nm" maxlength="30" value="${esc(me.name || "")}"></label>
+  <p><label>Class<select id="cl">${CLASSES.map(c => `<option ${me.cls === c ? "selected" : ""}>${c}</option>`).join("")}</select></label></p>
+  <button id="go">Start</button></div>`;
+  $("#go").onclick = () => { const name = $("#nm").value.trim().replace(/\s+/g, " "); if (name.length < 2) { $("#nm").focus(); return } store.set("me", { name, cls: $("#cl").value }); home() };
+}
+function header() { const me = store.get("me", null); $("#who").innerHTML = me ? `${esc(me.name)} · ${esc(me.cls)} · <a href="#" id="chg" style="color:#fff">change</a>` : ""; if (me) $("#chg").onclick = e => { e.preventDefault(); signIn() } }
+
+function home() {
+  header(); location.hash = "";
+  app.innerHTML = `<h2>Your units</h2><p class="muted">Pick the unit you are studying. Start with the key words and the quick check, then do the topic tests as you go. Finish with the end of unit test.</p>
+  <div class="grid">${D.units.map(u => `<div class="card unit" data-s="${u.subject}" data-c="${u.code}"><span class="muted">${u.subject} ${u.code}</span><b>${esc(u.name)}</b>${best(u.code + ":unit") != null ? `<span class="tag">End of unit best: ${best(u.code + ":unit")}%</span>` : ""}</div>`).join("")}</div>`;
+  app.querySelectorAll(".unit").forEach(el => el.onclick = () => unitPage(el.dataset.c));
+}
+
+function unitPage(code) {
+  header(); location.hash = code; const u = unitBy(code); window.scrollTo(0, 0);
+  const b = k => best(code + ":" + k) != null ? `<div class="best">Best: ${best(code + ":" + k)}%</div>` : "";
+  const steps = [
+    ["Learn the key words", `${u.keywords.length} flashcards, then a quick word check.`, "kw", () => keywords(u)],
+    ["Quick check: what do you remember?", "5 questions on what you need before this unit.", "diag", () => runMCQ(u, "diagnostic", "Quick check", u.diag, null)],
+    ["Topic tests", "Short tests on each part of the unit.", null, () => topics(u)],
+    ["Skills test", "Maths, required practicals and data questions.", "skills", () => runMCQ(u, "skills", "Skills test", shuffle(u.mcq.filter(m => m.skill)).slice(0, 12), null)],
+    ["Short answer questions", `${u.saq.length} written questions. Type your answer, then mark it.`, null, () => saqList(u)],
+    ["6 mark questions", `${u.six.length} long answers. Write, then mark yourself against the checklist.`, null, () => sixList(u)],
+    ["End of unit test", "20 questions from the whole unit.", "unit", () => runMCQ(u, "unit", "End of unit test", shuffle(u.mcq).slice(0, 20), null)],
+  ];
+  app.innerHTML = `<div class="top"><button class="ghost" id="bk">← All units</button></div>
+  <h2>${esc(u.name)}</h2><p class="muted">${u.subject} ${u.code}</p>
+  <div class="steps">${steps.map((s, i) => `<div class="step" data-i="${i}"><div class="num">${i + 1}</div><div><b>${s[0]}</b><div class="muted">${s[1]}</div>${s[2] ? b(s[2]) : ""}</div></div>`).join("")}</div>`;
+  $("#bk").onclick = home;
+  app.querySelectorAll(".step").forEach(el => el.onclick = () => steps[+el.dataset.i][3]());
+}
+
+function keywords(u) {
+  let i = 0, back = false; const cards = shuffle(u.keywords);
+  const draw = () => {
+    const c = cards[i];
+    app.innerHTML = `<div class="top"><button class="ghost" id="bk">← ${esc(u.name)}</button><span class="muted">${i + 1} / ${cards.length}</span></div>
+    <h2>Key words</h2><p class="muted">Say the meaning out loud, then tap the card to check.</p>
+    <div class="flash ${back ? "back" : ""}" id="fc">${back ? esc(c.d) : esc(c.w)}</div>
+    <div class="row" style="margin-top:12px"><button class="ghost" id="pv" ${i ? "" : "disabled"}>Back</button><button id="nx">${i < cards.length - 1 ? "Next card" : "Word check"}</button></div>`;
+    $("#bk").onclick = () => unitPage(u.code); $("#fc").onclick = () => { back = !back; draw() };
+    $("#pv").onclick = () => { i--; back = false; draw() };
+    $("#nx").onclick = () => { if (i < cards.length - 1) { i++; back = false; draw() } else wordCheck(u) };
+  };
+  draw();
+}
+function wordCheck(u) {
+  const qs = shuffle(u.keywords).slice(0, 8).map(k => ({ id: u.code + "-kw-" + k.w, q: k.d, a: k.w, w: shuffle(u.keywords.filter(x => x.w !== k.w)).slice(0, 3).map(x => x.w), ex: `${k.w}: ${k.d}` }));
+  runMCQ(u, "keywords", "Word check: which key word matches?", qs, "kw");
+}
+function topics(u) {
+  app.innerHTML = `<div class="top"><button class="ghost" id="bk">← ${esc(u.name)}</button></div><h2>Topic tests</h2><p class="muted">Each test has up to 10 questions. Do the test after you have been taught that part of the unit.</p>
+  <div class="steps">${u.topics.map((t, i) => `<div class="step" data-t="${t.code}"><div class="num">${i + 1}</div><div><b>${esc(t.name)}</b><div class="muted">Spec ${t.code}</div>${best(u.code + ":topic:" + t.code) != null ? `<div class="best">Best: ${best(u.code + ":topic:" + t.code)}%</div>` : ""}</div></div>`).join("")}</div>`;
+  $("#bk").onclick = () => unitPage(u.code);
+  app.querySelectorAll(".step").forEach(el => el.onclick = () => { const t = u.topics.find(x => x.code === el.dataset.t); runMCQ(u, "topic", t.name, shuffle(u.mcq.filter(m => m.topic === t.code)).slice(0, 10), "topic:" + t.code) });
+}
+
+function runMCQ(u, activity, title, qs, keyOverride) {
+  let i = 0, score = 0; const wrong = [], key = keyOverride || activity;
+  const draw = () => {
+    const q = qs[i], opts = shuffle([q.a, ...q.w]);
+    app.innerHTML = `<div class="top"><button class="ghost" id="bk">← ${esc(u.name)}</button><span class="muted">${i + 1} / ${qs.length}</span></div>
+    <h3>${esc(title)}</h3><div class="bar"><i style="width:${100 * i / qs.length}%"></i></div>
+    <div class="card"><p style="font-weight:600;font-size:18px;margin:0">${esc(q.q)}</p>
+    <div class="opts">${opts.map(o => `<button class="opt">${esc(o)}</button>`).join("")}</div><div id="fb"></div></div>`;
+    $("#bk").onclick = () => unitPage(u.code);
+    app.querySelectorAll(".opt").forEach((b, k) => b.onclick = () => {
+      const pick = opts[k], ok = pick === q.a;
+      app.querySelectorAll(".opt").forEach((x, j) => { x.disabled = true; if (opts[j] === q.a) x.classList.add("right"); else if (j === k) x.classList.add("wrong") });
+      if (ok) score++; else wrong.push(q.id);
+      $("#fb").innerHTML = `<div class="fb ${ok ? "ok" : "no"}"><b>${ok ? "Correct." : "Not quite. The answer is: " + esc(q.a)}</b><br>${esc(q.ex)}</div><button id="nx">${i < qs.length - 1 ? "Next" : "See my score"}</button>`;
+      $("#nx").onclick = () => { i++; i < qs.length ? draw() : done() };
+    });
+  };
+  const done = () => {
+    saveBest(u.code + ":" + key, score, qs.length); log(u.code, activity, keyOverride || null, score, qs.length, wrong);
+    const missed = qs.filter(q => wrong.includes(q.id)), pc = Math.round(100 * score / qs.length);
+    app.innerHTML = `<div class="top"><button class="ghost" id="bk">← ${esc(u.name)}</button></div><h2>${score} / ${qs.length} (${pc}%)</h2>
+    <p>${pc >= 80 ? "Great work. You know this well." : pc >= 50 ? "Good start. Go over the questions below, then try again." : "Go over the questions below, look at your lesson notes, then try again."}</p>
+    ${missed.length ? `<h3>Go over these</h3>${missed.map(q => `<div class="card" style="margin:8px 0"><b>${esc(q.q)}</b><br>Answer: ${esc(q.a)}<br><span class="muted">${esc(q.ex)}</span>${q.spec ? `<br><span class="tag">Spec ${q.spec}</span>` : ""}</div>`).join("")}` : ""}
+    <div class="row"><button id="again">Try again</button><button class="ghost" id="bk2">Back to unit</button></div>`;
+    $("#bk").onclick = $("#bk2").onclick = () => unitPage(u.code); $("#again").onclick = () => runMCQ(u, activity, title, shuffle(qs), keyOverride);
+  };
+  draw();
+}
+
+function saqList(u) {
+  app.innerHTML = `<div class="top"><button class="ghost" id="bk">← ${esc(u.name)}</button></div><h2>Short answers</h2><p class="muted">Write in full sentences. The app suggests your marks, then you check them against the mark scheme.</p>
+  <div class="steps">${u.saq.map((q, i) => `<div class="step" data-i="${i}"><div class="num">${i + 1}</div><div><b>${esc(q.q)}</b><div class="muted">${q.marks} mark${q.marks > 1 ? "s" : ""}</div>${best(u.code + ":saq:" + q.id) != null ? `<div class="best">Best: ${best(u.code + ":saq:" + q.id)}%</div>` : ""}</div></div>`).join("")}</div>`;
+  $("#bk").onclick = () => unitPage(u.code);
+  app.querySelectorAll(".step").forEach(el => el.onclick = () => saq(u, u.saq[+el.dataset.i]));
+}
+function saq(u, q) {
+  app.innerHTML = `<div class="top"><button class="ghost" id="bk">← Short answers</button></div><div class="card"><p style="font-weight:600;font-size:18px;margin-top:0">${esc(q.q)} <span class="muted">[${q.marks}]</span></p>
+  <textarea id="ans" placeholder="Write your answer here"></textarea><p><button id="mk">Mark my answer</button></p><div id="res"></div></div>`;
+  $("#bk").onclick = () => saqList(u);
+  $("#mk").onclick = () => {
+    const ans = $("#ans").value.trim(); if (!ans) { $("#ans").focus(); return }
+    $("#ans").readOnly = true; $("#mk").remove();
+    $("#res").innerHTML = `<h3>Mark scheme</h3><p class="muted">Ticks show the marks the app thinks you earned. Change a tick if you disagree, then save.</p>
+    ${q.points.map((p, i) => `<label class="pt"><input type="checkbox" data-i="${i}" ${pointMet(ans, p.k) ? "checked" : ""}><span>${esc(p.p)}</span></label>`).join("")}
+    <div class="model"><b>Model answer</b><br>${esc(q.model)}</div><p id="sc"></p><button id="sv">Save my mark</button>`;
+    const upd = () => $("#sc").innerHTML = `<b>Your mark: ${app.querySelectorAll(".pt input:checked").length} / ${q.marks}</b>`;
+    app.querySelectorAll(".pt input").forEach(x => x.onchange = upd); upd();
+    $("#sv").onclick = () => { const s = app.querySelectorAll(".pt input:checked").length; saveBest(u.code + ":saq:" + q.id, s, q.marks); log(u.code, "saq", q.id, s, q.marks, null, $("#ans").value); saqList(u) };
+  };
+}
+function sixList(u) {
+  app.innerHTML = `<div class="top"><button class="ghost" id="bk">← ${esc(u.name)}</button></div><h2>6 mark questions</h2><p class="muted">Plan first: list the key points, then put them in a logical order. Aim for at least five linked points.</p>
+  <div class="steps">${u.six.map((q, i) => `<div class="step" data-i="${i}"><div class="num">${i + 1}</div><div><b>${esc(q.q)}</b><div class="muted">6 marks · spec ${q.spec}</div>${best(u.code + ":six:" + q.id) != null ? `<div class="best">Best: ${best(u.code + ":six:" + q.id)}%</div>` : ""}</div></div>`).join("")}</div>`;
+  $("#bk").onclick = () => unitPage(u.code);
+  app.querySelectorAll(".step").forEach(el => el.onclick = () => six(u, u.six[+el.dataset.i]));
+}
+function six(u, q) {
+  app.innerHTML = `<div class="top"><button class="ghost" id="bk">← 6 mark questions</button></div><div class="card"><p style="font-weight:600;font-size:18px;margin-top:0">${esc(q.q)} <span class="muted">[6]</span></p>
+  <textarea id="ans" style="min-height:220px" placeholder="Write your answer in full sentences"></textarea><p><button id="mk">I have finished. Mark it.</button></p><div id="res"></div></div>`;
+  $("#bk").onclick = () => sixList(u);
+  $("#mk").onclick = () => {
+    const ans = $("#ans").value.trim(); if (ans.length < 20) { $("#ans").focus(); return }
+    $("#ans").readOnly = true; $("#mk").remove();
+    $("#res").innerHTML = `<h3>Tick each point you made clearly</h3>${q.points.map((p, i) => `<label class="pt"><input type="checkbox" data-i="${i}"><span>${esc(p)}</span></label>`).join("")}
+    <p class="muted">${D.levels.map(l => esc(l.text)).join("<br>")}</p><p id="sc"></p>
+    <div class="model"><b>Model answer</b><br>${esc(q.model)}</div><button id="sv">Save my mark</button>`;
+    const mark = () => Math.min(6, app.querySelectorAll(".pt input:checked").length);
+    const upd = () => { const m = mark(), l = D.levels.find(l => m >= l.lo && m <= l.hi); $("#sc").innerHTML = `<b>Suggested mark: ${m} / 6</b>${l ? " · " + esc(l.text.split(":")[0]) : ""}` };
+    app.querySelectorAll(".pt input").forEach(x => x.onchange = upd); upd();
+    $("#sv").onclick = () => { const m = mark(); saveBest(u.code + ":six:" + q.id, m, 6); log(u.code, "six", q.id, m, 6, null, $("#ans").value); sixList(u) };
+  };
+}
+
+window.onhashchange = () => { const c = location.hash.slice(1); if (c && unitBy(c) && store.get("me", null)) unitPage(c) };
+store.get("me", null) ? (location.hash.slice(1) && unitBy(location.hash.slice(1)) ? unitPage(location.hash.slice(1)) : home()) : signIn();
+</script>
+</body>
+</html>

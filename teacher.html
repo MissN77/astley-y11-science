@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="author" content="Brenda Hayles">
+<title>Year 11 Science Results</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&family=Open+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--teal:#1B4D5C;--green:#1A8A7D;--cream:#FAF5EE;--ink:#1d2b30;--muted:#5b6b70;--red:#f6d5d0;--amber:#f7ebc0;--greenbg:#d6ece7}
+*{box-sizing:border-box}body{margin:0;background:var(--cream);color:var(--ink);font:15px/1.45 "Open Sans",system-ui,sans-serif}
+header{background:var(--teal);color:#fff;padding:14px 16px}header h1{font:800 18px Montserrat,sans-serif;margin:0;text-transform:uppercase}
+main{max-width:1100px;margin:0 auto;padding:16px}
+h2{font:800 20px Montserrat,sans-serif;color:var(--teal);text-transform:uppercase;margin:18px 0 6px}
+.card{background:#fff;border-radius:12px;padding:14px;box-shadow:0 1px 3px rgba(0,0,0,.08);margin:10px 0;overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}th,td{padding:6px 8px;border-bottom:1px solid #e3e9e8;text-align:left;white-space:nowrap}
+th{font:700 13px Montserrat,sans-serif;color:var(--teal)}
+td.r{background:var(--red)}td.a{background:var(--amber)}td.g{background:var(--greenbg)}
+input,select,button{font:15px "Open Sans",sans-serif;padding:9px 10px;border-radius:9px;border:2px solid #cfdcd9}
+button{background:var(--green);color:#fff;border:0;font-weight:700;cursor:pointer}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.muted{color:var(--muted)}
+</style>
+</head>
+<body>
+<header><h1>Year 11 Science · teacher results</h1></header>
+<main>
+<div id="login" class="card"><p>Enter the department passcode to see pupils' results.</p><div class="row"><input id="pc" type="password" placeholder="Passcode"><button id="go">Show results</button></div><p id="err" class="muted"></p></div>
+<div id="out" hidden>
+ <div class="row"><label>Class <select id="fc"><option value="">All classes</option></select></label><label>Unit <select id="fu"><option value="">All units</option></select></label><button id="csv">Download CSV</button></div>
+ <h2>End of unit test: best score per pupil</h2><p class="muted">Red is below 40%, amber 40 to 69%, green 70% and above. A dash means not attempted.</p><div class="card" id="grid"></div>
+ <h2>Questions most often wrong</h2><p class="muted">From topic tests, skills tests and end of unit tests. Use these for reteach or a Do Now.</p><div class="card" id="weak"></div>
+ <h2>Six mark and short answers (self-marked)</h2><div class="card" id="written"></div>
+ <h2>Latest activity</h2><div class="card" id="recent"></div>
+</div>
+</main>
+<script src="data.js"></script>
+<script>
+const SB = "https://pimhwskthibxkpfjlkfu.supabase.co", KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBpbWh3c2t0aGlieGtwZmpsa2Z1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODE2NDEzNjksImV4cCI6MjA5NzIxNzM2OX0.urlGrk-K0o7H3Us3sOizvZ4-S8SAB2uULHAGGYro4RY";
+const $ = s => document.querySelector(s), esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const U = window.APP_DATA.units, Q = {}; U.forEach(u => { u.mcq.forEach(m => Q[m.id] = m); u.saq.forEach(s => Q[s.id] = s); u.six.forEach(s => Q[s.id] = s) });
+let rows = [];
+const pc = s => Math.round(100 * s.score / s.total), cls = p => p < 40 ? "r" : p < 70 ? "a" : "g";
+$("#go").onclick = async () => {
+  $("#err").textContent = "Loading...";
+  const r = await fetch(SB + "/rest/v1/rpc/astley_y11_report", { method: "POST", headers: { apikey: KEY, Authorization: "Bearer " + KEY, "Content-Type": "application/json" }, body: JSON.stringify({ passcode: $("#pc").value }) });
+  if (!r.ok) { $("#err").textContent = "That passcode did not work."; return }
+  rows = await r.json(); $("#login").hidden = true; $("#out").hidden = false;
+  [...new Set(rows.map(r => r.class))].sort().forEach(c => $("#fc").add(new Option(c, c)));
+  U.forEach(u => $("#fu").add(new Option(u.code + " " + u.name, u.code)));
+  draw();
+};
+$("#pc").onkeydown = e => { if (e.key === "Enter") $("#go").click() };
+$("#fc").onchange = $("#fu").onchange = () => draw();
+function draw() {
+  const c = $("#fc").value, uf = $("#fu").value, R = rows.filter(r => (!c || r.class === c) && (!uf || r.unit === uf));
+  const pupils = [...new Set(R.map(r => r.class + "|" + r.pupil))].sort(), units = uf ? U.filter(u => u.code === uf) : U;
+  $("#grid").innerHTML = pupils.length ? `<table><tr><th>Class</th><th>Pupil</th>${units.map(u => `<th title="${esc(u.name)}">${u.code}</th>`).join("")}</tr>${pupils.map(k => { const [cl, p] = k.split("|"); return `<tr><td>${esc(cl)}</td><td>${esc(p)}</td>${units.map(u => { const t = R.filter(r => r.pupil === p && r.class === cl && r.unit === u.code && r.activity === "unit"); if (!t.length) return "<td>-</td>"; const b = Math.max(...t.map(pc)); return `<td class="${cls(b)}">${b}%</td>` }).join("")}</tr>` }).join("")}</table>` : "No results yet.";
+  const cnt = {}, seen = {}; R.filter(r => ["topic", "skills", "unit"].includes(r.activity)).forEach(r => (r.wrong || []).forEach(id => cnt[id] = (cnt[id] || 0) + 1));
+  const top = Object.entries(cnt).filter(([id]) => Q[id]).sort((a, b) => b[1] - a[1]).slice(0, 15);
+  $("#weak").innerHTML = top.length ? `<table><tr><th>Times wrong</th><th>Spec</th><th>Question</th><th>Answer</th></tr>${top.map(([id, n]) => `<tr><td>${n}</td><td>${esc(Q[id].spec)}</td><td style="white-space:normal">${esc(Q[id].q)}</td><td style="white-space:normal">${esc(Q[id].a)}</td></tr>`).join("")}</table>` : "Nothing yet.";
+  const W = R.filter(r => r.activity === "saq" || r.activity === "six");
+  $("#written").innerHTML = W.length ? `<table><tr><th>Date</th><th>Class</th><th>Pupil</th><th>Question</th><th>Self-mark</th><th>Their answer</th></tr>${W.slice(0, 150).map(r => `<tr><td>${new Date(r.created_at).toLocaleDateString("en-GB")}</td><td>${esc(r.class)}</td><td>${esc(r.pupil)}</td><td style="white-space:normal;min-width:200px">${esc(Q[r.item] ? Q[r.item].q : r.item)}</td><td class="${cls(pc(r))}">${r.score}/${r.total}</td><td style="white-space:normal;min-width:260px">${esc(r.answer || "")}</td></tr>`).join("")}</table>` : "Nothing yet.";
+  const names = { diagnostic: "Quick check", keywords: "Word check", topic: "Topic test", skills: "Skills test", unit: "End of unit test", saq: "Short answer", six: "6 mark" };
+  $("#recent").innerHTML = R.length ? `<table><tr><th>When</th><th>Class</th><th>Pupil</th><th>Unit</th><th>Activity</th><th>Score</th></tr>${R.slice(0, 60).map(r => `<tr><td>${new Date(r.created_at).toLocaleString("en-GB", { dateStyle: "short", timeStyle: "short" })}</td><td>${esc(r.class)}</td><td>${esc(r.pupil)}</td><td>${esc(r.unit)}</td><td>${names[r.activity] || r.activity}</td><td class="${cls(pc(r))}">${r.score}/${r.total}</td></tr>`).join("")}</table>` : "Nothing yet.";
+}
+$("#csv").onclick = () => {
+  const h = ["created_at", "class", "pupil", "unit", "activity", "item", "score", "total"], q = v => '"' + String(v ?? "").replace(/"/g, '""') + '"';
+  const blob = new Blob([[h.join(","), ...rows.map(r => h.map(k => q(r[k])).join(","))].join("\n")], { type: "text/csv" });
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "year11_science_results.csv"; a.click();
+};
+</script>
+</body>
+</html>
