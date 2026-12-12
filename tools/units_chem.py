@@ -117,7 +117,7 @@ Q["5.3"] = [
   "40 + 12 + (3 x 16) = 100."),
  ("5.3.1.3", "Magnesium is heated in air and its mass increases. Why?", "Oxygen from the air has combined with it", ["Magnesium atoms were created", "The magnesium absorbed water", "Mass is not conserved"],
   "The product contains oxygen atoms from the air, so it is heavier."),
- ("5.3.1.3", "Marble is heated and its mass decreases. Why?", "A gas (carbon dioxide) escapes", ["Atoms are destroyed", "The marble melts", "Oxygen is added"],
+ ("5.3.1.3", "Marble (calcium carbonate) is heated and its mass decreases. Why?", "A gas (carbon dioxide) escapes", ["Atoms are destroyed", "The marble melts", "Oxygen is added"],
   "Calcium carbonate → calcium oxide + carbon dioxide. The gas escapes, so the mass left falls."),
  ("5.3.1.4", "A student measures 25.1 g, 25.4 g and 25.3 g. What is the range?", "0.3 g", ["25.3 g", "0.1 g", "75.8 g"],
   "Range = highest − lowest = 25.4 − 25.1 = 0.3 g."),
@@ -134,7 +134,7 @@ Q["5.3"] = [
 Q["5.4"] = [
  ("5.4.1.1", "Which is the correct order of reactivity, most reactive first?", "Potassium, sodium, magnesium, copper", ["Copper, magnesium, sodium, potassium", "Sodium, potassium, copper, magnesium", "Magnesium, copper, potassium, sodium"],
   "Reactivity series: potassium, sodium, lithium, calcium, magnesium, (carbon), zinc, iron, (hydrogen), copper."),
- ("5.4.1.1", "Metal + water → ?", "Metal hydroxide + hydrogen", ["Metal oxide + oxygen", "Salt + water", "Metal chloride + hydrogen"],
+ ("5.4.1.1", "A reactive metal such as sodium + water → ?", "Metal hydroxide + hydrogen", ["Metal oxide + oxygen", "Salt + water", "Metal chloride + hydrogen"],
   "Reactive metals react with water to give a metal hydroxide and hydrogen."),
  ("5.4.1.2", "Zinc is added to copper sulfate solution. What happens?", "Zinc displaces copper", ["Copper displaces zinc", "No reaction happens", "Sulfur is released"],
   "Zinc is more reactive than copper, so it displaces copper from its compound."),

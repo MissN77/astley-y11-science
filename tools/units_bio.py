@@ -267,7 +267,7 @@ Q["4.7"] = [
   "The rabbit eats grass, so it is the primary consumer. The fox eats the rabbit, so it is the secondary consumer."),
  ("4.7.2.1", "In a predator-prey cycle, what happens after the number of prey increases?", "The number of predators increases", ["The number of predators decreases", "The predators die out", "Nothing changes"],
   "More prey means more food, so the predator population rises. Then the prey numbers fall."),
- ("4.7.2.1", "A student places 10 quadrats and counts 4, 6, 5, 3 and 2 daisies in the first five. What is the mean of these five? (mean = total ÷ number)", "4", ["5", "20", "3"],
+ ("4.7.2.1", "A student places 5 quadrats and counts 4, 6, 5, 3 and 2 daisies. What is the mean number of daisies per quadrat? (mean = total ÷ number)", "4", ["5", "20", "3"],
   "4 + 6 + 5 + 3 + 2 = 20. 20 ÷ 5 = 4 daisies per quadrat."),
  ("4.7.2.1", "Why should quadrats be placed randomly?", "To avoid bias in the results", ["To make the counting faster", "To find the most organisms", "To measure the temperature"],
   "Random placement avoids choosing places with more or fewer organisms."),
@@ -295,7 +295,7 @@ SKILLS = [
  "In a double blind trial", "In a clinical trial",
  "In the pondweed practical", "A pondweed makes 30",
  "In a reaction time investigation",
- "A student places 10 quadrats", "Why should quadrats",
+ "A student places 5 quadrats", "Why should quadrats",
 ]
 
 KEYWORDS = {
@@ -423,7 +423,7 @@ DIAG = {
  "4.7": [
   ("Which arrow is correct in a food chain? Grass ___ rabbit", "Grass → rabbit", ["Rabbit → grass", "Grass ← rabbit", "Grass = rabbit"], "Arrows show the direction energy flows: from the food to the eater."),
   ("Which organism is a producer?", "A green plant", ["A fox", "A rabbit", "A mushroom"], "Plants make their own food."),
-  ("Which is a habitat?", "A pond", ["A rabbit", "A leaf", "Oxygen"], "A habitat is where an organism lives."),
+  ("Which is a habitat?", "A pond", ["A rabbit", "Sunlight", "Oxygen"], "A habitat is where an organism lives."),
   ("Polar bears have thick fur. This helps them:", "keep warm", ["swim faster", "see better", "hide from the sun"], "Thick fur is an adaptation to the cold."),
   ("What is the mean of 4, 6 and 5?", "5", ["15", "4", "6"], "4 + 6 + 5 = 15, 15 ÷ 3 = 5."),
  ],
