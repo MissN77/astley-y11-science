@@ -20,6 +20,10 @@ td.r{background:var(--red)}td.a{background:var(--amber)}td.g{background:var(--gr
 input,select,button{font:15px "Open Sans",sans-serif;padding:9px 10px;border-radius:9px;border:2px solid #cfdcd9}
 button{background:var(--green);color:#fff;border:0;font-weight:700;cursor:pointer}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.muted{color:var(--muted)}
+.ans{background:#fff;border-radius:12px;padding:14px;margin:10px 0;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.pupil{background:#f4f7f6;border-left:0;border-radius:8px;padding:10px;white-space:pre-wrap}
+.ans textarea{width:100%;min-height:60px;margin:8px 0;font:15px "Open Sans",sans-serif;padding:8px;border-radius:9px;border:2px solid #cfdcd9}
+details{margin-top:8px}summary{cursor:pointer;font-weight:600;color:var(--teal)}.ok{color:var(--green);font-weight:600}
 </style>
 </head>
 <body>
@@ -30,7 +34,9 @@ button{background:var(--green);color:#fff;border:0;font-weight:700;cursor:pointe
  <div class="row"><label>Class <select id="fc"><option value="">All classes</option></select></label><label>Unit <select id="fu"><option value="">All units</option></select></label><button id="csv">Download CSV</button></div>
  <h2>End of unit test: best score per pupil</h2><p class="muted">Red is below 40%, amber 40 to 69%, green 70% and above. A dash means not attempted.</p><div class="card" id="grid"></div>
  <h2>Questions most often wrong</h2><p class="muted">From topic tests, skills tests and end of unit tests. Use these for reteach or a Do Now.</p><div class="card" id="weak"></div>
- <h2>Six mark and short answers (self-marked)</h2><div class="card" id="written"></div>
+ <h2>Written answers to mark</h2><p class="muted">Pupils mark their own short answers and 6 mark answers first. Open the mark scheme, choose your mark, add feedback if you like, and save.</p>
+ <div class="row"><label>Show <select id="wf"><option value="todo">Not yet marked by a teacher</option><option value="done">Marked</option><option value="all">All</option></select></label></div>
+ <div id="written"></div>
  <h2>Latest activity</h2><div class="card" id="recent"></div>
 </div>
 </main>
@@ -51,7 +57,7 @@ $("#go").onclick = async () => {
   draw();
 };
 $("#pc").onkeydown = e => { if (e.key === "Enter") $("#go").click() };
-$("#fc").onchange = $("#fu").onchange = () => draw();
+$("#fc").onchange = $("#fu").onchange = $("#wf").onchange = () => draw();
 function draw() {
   const c = $("#fc").value, uf = $("#fu").value, R = rows.filter(r => (!c || r.class === c) && (!uf || r.unit === uf));
   const pupils = [...new Set(R.map(r => r.class + "|" + r.pupil))].sort(), units = uf ? U.filter(u => u.code === uf) : U;
@@ -60,12 +66,27 @@ function draw() {
   const top = Object.entries(cnt).filter(([id]) => Q[id]).sort((a, b) => b[1] - a[1]).slice(0, 15);
   $("#weak").innerHTML = top.length ? `<table><tr><th>Times wrong</th><th>Spec</th><th>Question</th><th>Answer</th></tr>${top.map(([id, n]) => `<tr><td>${n}</td><td>${esc(Q[id].spec)}</td><td style="white-space:normal">${esc(Q[id].q)}</td><td style="white-space:normal">${esc(Q[id].a)}</td></tr>`).join("")}</table>` : "Nothing yet.";
   const W = R.filter(r => r.activity === "saq" || r.activity === "six");
-  $("#written").innerHTML = W.length ? `<table><tr><th>Date</th><th>Class</th><th>Pupil</th><th>Question</th><th>Self-mark</th><th>Their answer</th></tr>${W.slice(0, 150).map(r => `<tr><td>${new Date(r.created_at).toLocaleDateString("en-GB")}</td><td>${esc(r.class)}</td><td>${esc(r.pupil)}</td><td style="white-space:normal;min-width:200px">${esc(Q[r.item] ? Q[r.item].q : r.item)}</td><td class="${cls(pc(r))}">${r.score}/${r.total}</td><td style="white-space:normal;min-width:260px">${esc(r.answer || "")}</td></tr>`).join("")}</table>` : "Nothing yet.";
+  const show = $("#wf").value, W2 = W.filter(r => show === "all" || (show === "todo" ? r.teacher_mark == null : r.teacher_mark != null));
+  $("#written").innerHTML = W2.length ? W2.slice(0, 150).map(r => { const q = Q[r.item] || {}; const scheme = q.points ? (typeof q.points[0] === "string" ? q.points : q.points.map(p => p.p)) : [];
+    return `<div class="ans"><div class="row" style="justify-content:space-between"><b>${esc(r.pupil)} · ${esc(r.class)}</b><span class="muted">${new Date(r.created_at).toLocaleDateString("en-GB")}</span></div>
+    <p style="margin:6px 0"><b>Q:</b> ${esc(q.q || r.item)} <span class="muted">[${r.total}]</span></p>
+    <div class="pupil">${esc(r.answer || "(no text saved)")}</div>
+    <details><summary>Mark scheme</summary><ul>${scheme.map(p => `<li>${esc(p)}</li>`).join("")}</ul>${q.model ? `<p><b>Model answer:</b> ${esc(q.model)}</p>` : ""}${r.activity === "six" ? `<p class="muted">${window.APP_DATA.levels.map(l => esc(l.text)).join("<br>")}</p>` : ""}</details>
+    <div class="row" style="margin-top:8px"><span>Pupil's own mark: <b>${r.score}/${r.total}</b></span>
+    <label>Teacher mark <select data-id="${r.id}" class="tm">${[...Array(r.total + 1).keys()].map(n => `<option ${r.teacher_mark === n ? "selected" : ""}>${n}</option>`).join("")}<option value="" ${r.teacher_mark == null ? "selected" : ""}>-</option></select></label></div>
+    <textarea class="tc" data-id="${r.id}" placeholder="Feedback for the pupil (optional)">${esc(r.teacher_comment || "")}</textarea>
+    <button class="sv" data-id="${r.id}">Save mark</button> <span class="ok" data-id="${r.id}"></span></div>` }).join("") : "Nothing here.";
+  $("#written").querySelectorAll(".sv").forEach(b => b.onclick = async () => {
+    const id = +b.dataset.id, m = $(`.tm[data-id="${id}"]`).value, c = $(`.tc[data-id="${id}"]`).value, ok = $(`.ok[data-id="${id}"]`);
+    if (m === "") { ok.textContent = "Pick a mark first."; return }
+    const r = await fetch(SB + "/rest/v1/rpc/astley_y11_mark", { method: "POST", headers: { apikey: KEY, Authorization: "Bearer " + KEY, "Content-Type": "application/json" }, body: JSON.stringify({ passcode: $("#pc").value, result_id: id, mark: +m, comment: c }) });
+    if (r.ok) { const row = rows.find(x => x.id === id); row.teacher_mark = +m; row.teacher_comment = c; ok.textContent = "Saved." } else ok.textContent = "Not saved. Try again.";
+  });
   const names = { diagnostic: "Quick check", keywords: "Word check", topic: "Topic test", skills: "Skills test", unit: "End of unit test", saq: "Short answer", six: "6 mark" };
   $("#recent").innerHTML = R.length ? `<table><tr><th>When</th><th>Class</th><th>Pupil</th><th>Unit</th><th>Activity</th><th>Score</th></tr>${R.slice(0, 60).map(r => `<tr><td>${new Date(r.created_at).toLocaleString("en-GB", { dateStyle: "short", timeStyle: "short" })}</td><td>${esc(r.class)}</td><td>${esc(r.pupil)}</td><td>${esc(r.unit)}</td><td>${names[r.activity] || r.activity}</td><td class="${cls(pc(r))}">${r.score}/${r.total}</td></tr>`).join("")}</table>` : "Nothing yet.";
 }
 $("#csv").onclick = () => {
-  const h = ["created_at", "class", "pupil", "unit", "activity", "item", "score", "total"], q = v => '"' + String(v ?? "").replace(/"/g, '""') + '"';
+  const h = ["created_at", "class", "pupil", "unit", "activity", "item", "score", "total", "teacher_mark", "teacher_comment", "answer"], q = v => '"' + String(v ?? "").replace(/"/g, '""') + '"';
   const blob = new Blob([[h.join(","), ...rows.map(r => h.map(k => q(r[k])).join(","))].join("\n")], { type: "text/csv" });
   const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "year11_science_results.csv"; a.click();
 };
