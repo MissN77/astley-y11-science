@@ -215,7 +215,7 @@ SAQ = {
   ], "Many early organisms were soft-bodied, so they left few traces. Geological activity destroyed many of the traces that did form."),
  ],
  "5.6": [
-  ("A reaction makes 45 cm³ of gas in 15 seconds. Calculate the mean rate of reaction. Give the unit.", 2, [
+  ("A reaction makes 45 cm³ of gas in 15 seconds. Calculate the mean rate of reaction (mean rate = quantity of product ÷ time). Give the unit.", 2, [
     ("Working: 45 ÷ 15, or the correct answer", [["45", "15"], ["3"]]),
     ("Answer 3 cm³/s", [["3", "cm3/s"], ["3", "cm3 / s"], ["3", "cm cubed per second"], ["3", "cm3 per second"]]),
   ], "Mean rate = 45 ÷ 15 = 3 cm³/s."),
@@ -261,7 +261,7 @@ SAQ = {
   ], "There is high demand for fuels with small molecules, and cracking makes alkenes for polymers and other chemicals."),
  ],
  "5.8": [
-  ("Calculate the Rf value of a spot that moved 2.4 cm when the solvent moved 8.0 cm.", 2, [
+  ("Calculate the Rf value of a spot that moved 2.4 cm when the solvent moved 8.0 cm (Rf = distance moved by spot ÷ distance moved by solvent).", 2, [
     ("Working: 2.4 ÷ 8.0, or the correct answer", [["2.4", "8"], ["0.3"]]),
     ("0.3", [["0.3"]]),
   ], "Rf = 2.4 ÷ 8.0 = 0.3."),
@@ -327,7 +327,7 @@ SAQ = {
   ], "Recycling saves finite ores and reduces mining. It uses less energy and creates less waste."),
  ],
  "6.6": [
-  ("A wave has a frequency of 25 Hz and a wavelength of 4 m. Calculate its speed. Give the unit.", 2, [
+  ("A wave has a frequency of 25 Hz and a wavelength of 4 m. Calculate its speed (wave speed = frequency x wavelength). Give the unit.", 2, [
     ("Working: 25 x 4, or the correct answer", [["25", "4"], ["100"]]),
     ("Answer 100 m/s", [["100", "m/s"], ["100", "metres per second"], ["100", "meters per second"]]),
   ], "v = f λ = 25 x 4 = 100 m/s."),
@@ -335,7 +335,7 @@ SAQ = {
     ("Transverse: oscillations at right angles (perpendicular) to energy transfer", [["right angle"], ["perpendicular"], ["90"]]),
     ("Longitudinal: oscillations parallel to energy transfer", [["parallel"], ["same direction"]]),
   ], "In a transverse wave the oscillations are at right angles to the direction of energy transfer. In a longitudinal wave they are parallel."),
-  ("A wave has a period of 0.25 s. Calculate its frequency.", 2, [
+  ("A wave has a period of 0.25 s. Calculate its frequency (period = 1 ÷ frequency).", 2, [
     ("Working: 1 ÷ 0.25, or the correct answer", [["1/0.25"], ["1 / 0.25"], ["0.25"], ["4"]]),
     ("4 Hz", [["4"]]),
   ], "f = 1 ÷ 0.25 = 4 Hz."),

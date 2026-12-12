@@ -96,7 +96,9 @@ function header() { const me = store.get("me", null); $("#who").innerHTML = me ?
 function home() {
   header(); location.hash = "";
   app.innerHTML = `<h2>Your units</h2><p class="muted">Pick the unit you are studying. Start with the key words and the quick check, then do the topic tests as you go. Finish with the end of unit test.</p>
-  <div class="grid">${D.units.map(u => `<div class="card unit" data-s="${u.subject}" data-c="${u.code}"><span class="muted">${u.subject} ${u.code}</span><b>${esc(u.name)}</b>${best(u.code + ":unit") != null ? `<span class="tag">End of unit best: ${best(u.code + ":unit")}%</span>` : ""}</div>`).join("")}</div>`;
+  ${[["Biology", "4", [1, 2, 3, 4], [5, 6, 7]], ["Chemistry", "5", [1, 2, 3, 4, 5], [6, 7, 8, 9, 10]], ["Physics", "6", [1, 2, 3, 4], [5, 6, 7]]].map(([s, n, p1, p2]) => [["Paper 1", p1], ["Paper 2", p2]].map(([pp, list]) => {
+    const us = D.units.filter(u => u.subject === s && list.includes(+u.code.split(".")[1]));
+    return us.length ? `<h3>${s} ${pp}</h3><div class="grid">${us.map(u => `<div class="card unit" data-s="${u.subject}" data-c="${u.code}"><span class="muted">${u.subject} ${u.code}</span><b>${esc(u.name)}</b>${best(u.code + ":unit") != null ? `<span class="tag">End of unit best: ${best(u.code + ":unit")}%</span>` : ""}</div>`).join("")}</div>` : "" }).join("")).join("")}`;
   app.querySelectorAll(".unit").forEach(el => el.onclick = () => unitPage(el.dataset.c));
 }
 

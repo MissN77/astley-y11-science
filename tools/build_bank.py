@@ -3,6 +3,12 @@
 import json, os, re, sys
 sys.path.insert(0, os.path.dirname(__file__))
 from bank import UNITS, Q, SKILLS
+import units_bio, units_chem, units_phys
+import content as _c
+for _m in (units_bio, units_chem, units_phys):
+    UNITS = UNITS + _m.UNITS; Q.update(_m.Q); SKILLS = SKILLS + _m.SKILLS
+    _c.KEYWORDS.update(_m.KEYWORDS); _c.DIAG.update(_m.DIAG); _c.SAQ.update(_m.SAQ); _c.SIX.update(_m.SIX)
+UNITS = sorted(UNITS, key=lambda u: [int(x) for x in u[0].split(".")])
 from content import KEYWORDS, DIAG, SAQ, SIX, LEVELS
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -18,6 +24,8 @@ TOPICS = {  # sub-topic names, from the 8464 spec headings
  "6.7.1": "Magnets and magnetic fields", "6.7.2": "Electromagnetism",
 }
 faults, review = [], []
+
+TOPICS.update(units_bio.TOPICS); TOPICS.update(units_chem.TOPICS); TOPICS.update(units_phys.TOPICS)
 
 def check_mcq(where, q, a, wrong, ex):
     opts = [a] + list(wrong)
