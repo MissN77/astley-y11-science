@@ -31,7 +31,7 @@ details{margin-top:8px}summary{cursor:pointer;font-weight:600;color:var(--teal)}
 <main>
 <div id="login" class="card"><p>Enter the department passcode to see pupils' results.</p><div class="row"><input id="pc" type="password" placeholder="Passcode"><button id="go">Show results</button></div><p id="err" class="muted"></p></div>
 <div id="out" hidden>
- <div class="row"><label>Class <select id="fc"><option value="">All classes</option></select></label><label>Unit <select id="fu"><option value="">All units</option></select></label><label>Pupils <select id="ft"><option value="">Everyone</option><option value="t">Target pupils only</option></select></label><button id="csv">Download CSV</button></div>
+ <div class="row"><label>Class <select id="fc"><option value="">All classes</option></select></label><label>Unit <select id="fu"><option value="">All units</option></select></label><label>Pupils <select id="ft"><option value="">Everyone</option><option value="t">Target pupils only</option><option value="n">Not started yet</option></select></label><button id="csv">Download CSV</button></div>
  <h2>Classes</h2><div class="card" id="classes"></div>
  <h2>Pupils</h2><p class="muted">Each score is the pupil's best attempt at each test or question, averaged. Red is below 40%, amber 40 to 69%, green 70% and above. A dash means not attempted. Hover over a unit score to see each activity. Pick one unit at the top to see a column for each activity. Tap the star to mark a target pupil. Grey rows are names a pupil typed that do not match the class list.</p><div class="card" id="grid"></div>
  <h2>Questions most often wrong</h2><p class="muted">From topic tests, skills tests and end of unit tests. Use these for reteach or a Do Now.</p><div class="card" id="weak"></div>
@@ -78,10 +78,11 @@ $("#fc").onchange = $("#fu").onchange = $("#ft").onchange = $("#wf").onchange = 
 function draw() {
   const c = $("#fc").value, uf = $("#fu").value, tf = $("#ft").value, units = uf ? U.filter(u => u.code === uf) : U;
   const tgt = new Set(roster.pupils.filter(p => p.target).map(p => p.id));
-  const R = rows.filter(r => (!c || r.class === c) && (!uf || r.unit === uf) && (!tf || tgt.has(r.pid)));
-  const pc0 = roster.pupils.filter(p => (!c || p.class === c) && (!tf || p.target));
+  const R = rows.filter(r => (!c || r.class === c) && (!uf || r.unit === uf) && (tf !== "t" || tgt.has(r.pid)));
+  const used = new Set(rows.map(r => r.pid).filter(Boolean));
+  const pc0 = roster.pupils.filter(p => (!c || p.class === c) && (tf !== "t" || p.target) && (tf !== "n" || !used.has(p.id)));
   const lines = [...pc0.map(p => ({ key: "p" + p.id, cl: p.class, name: p.first + " " + p.last, p, rs: R.filter(r => r.pid === p.id) })),
-    ...[...new Set(R.filter(r => !r.pid).map(r => r.class + "|" + r.pupil))].sort().map(k => { const [cl, n] = k.split("|"); return { key: k, cl, name: n, p: null, rs: R.filter(r => !r.pid && r.class === cl && r.pupil === n) } })];
+    ...(tf === "n" ? [] : [...new Set(R.filter(r => !r.pid).map(r => r.class + "|" + r.pupil))].sort().map(k => { const [cl, n] = k.split("|"); return { key: k, cl, name: n, p: null, rs: R.filter(r => !r.pid && r.class === cl && r.pupil === n) } }))];
   // Best % per item (teacher mark wins for written answers), then averaged: one score per activity, unit or pupil
   const pcr = r => Math.round(100 * (r.teacher_mark ?? r.score) / r.total);
   const avg = rs => { const b = {}; rs.forEach(r => { const k = r.unit + "|" + r.activity + "|" + (r.item || ""); b[k] = Math.max(b[k] ?? 0, pcr(r)) }); const v = Object.values(b); return v.length ? Math.round(v.reduce((a, x) => a + x, 0) / v.length) : null };
@@ -98,8 +99,8 @@ function draw() {
     if (r.ok) { p.target = on; draw() } else alert("Not saved. Try again.");
   });
   const CL = [...new Set([...roster.classes.map(x => x.class), ...rows.map(r => r.class)])].sort().filter(x => !c || x === c);
-  $("#classes").innerHTML = CL.length ? `<table><tr><th>Class</th><th>Teachers</th><th>Pupils on list</th><th>Pupils who have used it</th><th>Activities done</th><th>End of unit tests</th><th>Last used</th></tr>${CL.map(k => { const rk = R.filter(r => r.class === k), last = rk.length ? new Date(Math.max(...rk.map(r => +new Date(r.created_at)))).toLocaleDateString("en-GB") : "-";
-    return `<tr><td>${esc(k)}</td><td>${esc(teachers(k))}</td><td>${roster.pupils.filter(p => p.class === k && (!tf || p.target)).length}</td><td>${new Set(rk.map(r => r.pid || r.pupil)).size}</td><td>${rk.length}</td><td>${rk.filter(r => r.activity === "unit").length}</td><td>${last}</td></tr>` }).join("")}</table>` : "Nothing yet.";
+  $("#classes").innerHTML = CL.length ? `<table><tr><th>Class</th><th>Teachers</th><th>Pupils on list</th><th>Pupils who have used it</th><th>Not started yet</th><th>Activities done</th><th>End of unit tests</th><th>Last used</th></tr>${CL.map(k => { const rk = R.filter(r => r.class === k), last = rk.length ? new Date(Math.max(...rk.map(r => +new Date(r.created_at)))).toLocaleDateString("en-GB") : "-";
+    return `<tr><td>${esc(k)}</td><td>${esc(teachers(k))}</td><td>${roster.pupils.filter(p => p.class === k && (tf !== "t" || p.target)).length}</td><td>${new Set(rk.map(r => r.pid || r.pupil)).size}</td><td>${roster.pupils.filter(p => p.class === k && (tf !== "t" || p.target) && !used.has(p.id)).length}</td><td>${rk.length}</td><td>${rk.filter(r => r.activity === "unit").length}</td><td>${last}</td></tr>` }).join("")}</table>` : "Nothing yet.";
   const cnt = {}, seen = {}; R.filter(r => ["topic", "skills", "unit"].includes(r.activity)).forEach(r => (r.wrong || []).forEach(id => cnt[id] = (cnt[id] || 0) + 1));
   const top = Object.entries(cnt).filter(([id]) => Q[id]).sort((a, b) => b[1] - a[1]).slice(0, 15);
   $("#weak").innerHTML = top.length ? `<table><tr><th>Times wrong</th><th>Spec</th><th>Question</th><th>Answer</th></tr>${top.map(([id, n]) => `<tr><td>${n}</td><td>${esc(Q[id].spec)}</td><td style="white-space:normal">${esc(Q[id].q)}</td><td style="white-space:normal">${esc(Q[id].a)}</td></tr>`).join("")}</table>` : "Nothing yet.";
