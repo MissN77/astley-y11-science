@@ -16,7 +16,7 @@ h2{font:800 20px Montserrat,sans-serif;color:var(--teal);text-transform:uppercas
 .card{background:#fff;border-radius:12px;padding:14px;box-shadow:0 1px 3px rgba(0,0,0,.08);margin:10px 0;overflow-x:auto}
 table{border-collapse:collapse;width:100%;font-size:14px}th,td{padding:6px 8px;border-bottom:1px solid #e3e9e8;text-align:left;white-space:nowrap}
 th{font:700 13px Montserrat,sans-serif;color:var(--teal)}
-td.r{background:var(--red)}td.a{background:var(--amber)}td.g{background:var(--greenbg)}
+td.r{background:var(--red)}.star{background:none;border:0;color:#c9a227;font-size:18px;padding:0 4px;cursor:pointer}.star.off{color:#c9d3d1}tr.nl td{color:var(--muted)}td.a{background:var(--amber)}td.g{background:var(--greenbg)}
 input,select,button{font:15px "Open Sans",sans-serif;padding:9px 10px;border-radius:9px;border:2px solid #cfdcd9}
 button{background:var(--green);color:#fff;border:0;font-weight:700;cursor:pointer}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.muted{color:var(--muted)}
@@ -31,8 +31,9 @@ details{margin-top:8px}summary{cursor:pointer;font-weight:600;color:var(--teal)}
 <main>
 <div id="login" class="card"><p>Enter the department passcode to see pupils' results.</p><div class="row"><input id="pc" type="password" placeholder="Passcode"><button id="go">Show results</button></div><p id="err" class="muted"></p></div>
 <div id="out" hidden>
- <div class="row"><label>Class <select id="fc"><option value="">All classes</option></select></label><label>Unit <select id="fu"><option value="">All units</option></select></label><button id="csv">Download CSV</button></div>
- <h2>End of unit test: best score per pupil</h2><p class="muted">Red is below 40%, amber 40 to 69%, green 70% and above. A dash means not attempted.</p><div class="card" id="grid"></div>
+ <div class="row"><label>Class <select id="fc"><option value="">All classes</option></select></label><label>Unit <select id="fu"><option value="">All units</option></select></label><label>Pupils <select id="ft"><option value="">Everyone</option><option value="t">Target pupils only</option></select></label><button id="csv">Download CSV</button></div>
+ <h2>Classes</h2><div class="card" id="classes"></div>
+ <h2>End of unit test: best score per pupil</h2><p class="muted">Red is below 40%, amber 40 to 69%, green 70% and above. A dash means not attempted. Tap the star to mark a target pupil. Grey rows are names a pupil typed that do not match the class list.</p><div class="card" id="grid"></div>
  <h2>Questions most often wrong</h2><p class="muted">From topic tests, skills tests and end of unit tests. Use these for reteach or a Do Now.</p><div class="card" id="weak"></div>
  <h2>Written answers to mark</h2><p class="muted">Pupils mark their own short answers and 6 mark answers first. Open the mark scheme, choose your mark, add feedback if you like, and save.</p>
  <div class="row"><label>Show <select id="wf"><option value="todo">Not yet marked by a teacher</option><option value="done">Marked</option><option value="all">All</option></select></label></div>
@@ -41,34 +42,63 @@ details{margin-top:8px}summary{cursor:pointer;font-weight:600;color:var(--teal)}
 </div>
 </main>
 <script src="data.js"></script>
+<script src="live.js"></script>
 <script>
 const SB = "https://pimhwskthibxkpfjlkfu.supabase.co", KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBpbWh3c2t0aGlieGtwZmpsa2Z1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODE2NDEzNjksImV4cCI6MjA5NzIxNzM2OX0.urlGrk-K0o7H3Us3sOizvZ4-S8SAB2uULHAGGYro4RY";
 const $ = s => document.querySelector(s), esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-const U = window.APP_DATA.units, Q = {}; U.forEach(u => { u.mcq.forEach(m => Q[m.id] = m); u.saq.forEach(s => Q[s.id] = s); u.six.forEach(s => Q[s.id] = s) });
-let rows = [];
+const U = window.APP_DATA.units.filter(u => !window.LIVE_UNITS || window.LIVE_UNITS.includes(u.code)), Q = {}; U.forEach(u => { u.mcq.forEach(m => Q[m.id] = m); u.saq.forEach(s => Q[s.id] = s); u.six.forEach(s => Q[s.id] = s) });
+let rows = [], roster = { pupils: [], classes: [] };
+const rpc = (fn, body) => fetch(SB + "/rest/v1/rpc/" + fn, { method: "POST", headers: { apikey: KEY, Authorization: "Bearer " + KEY, "Content-Type": "application/json" }, body: JSON.stringify(body) });
+const nm = s => String(s || "").toLowerCase().normalize("NFD").replace(/[^a-z ]/g, "").replace(/\s+/g, " ").trim();
+// Match a typed name to the class list: full name first, then first name plus surname initial when only one pupil fits
+function match(r) {
+  const [f, ...rest] = nm(r.pupil).split(" "), l = rest.join(""), P = roster.pupils;
+  const full = p => nm(p.first).split(" ")[0] === f && nm(p.last).replace(/ /g, "") === l;
+  let hit = P.filter(p => p.class === r.class && full(p)); if (hit.length === 1) return hit[0];
+  hit = P.filter(full); if (hit.length === 1) return hit[0];
+  hit = l ? P.filter(p => p.class === r.class && nm(p.first).split(" ")[0] === f && nm(p.last).startsWith(l[0])) : [];
+  return hit.length === 1 ? hit[0] : null;
+}
+const teachers = c => (roster.classes.find(x => x.class === c) || {}).teachers || "";
 const pc = s => Math.round(100 * s.score / s.total), cls = p => p < 40 ? "r" : p < 70 ? "a" : "g";
 $("#go").onclick = async () => {
   $("#err").textContent = "Loading...";
-  const r = await fetch(SB + "/rest/v1/rpc/astley_y11_report", { method: "POST", headers: { apikey: KEY, Authorization: "Bearer " + KEY, "Content-Type": "application/json" }, body: JSON.stringify({ passcode: $("#pc").value }) });
+  const r = await rpc("astley_y11_report", { passcode: $("#pc").value });
   if (!r.ok) { $("#err").textContent = "That passcode did not work."; return }
-  rows = await r.json(); $("#login").hidden = true; $("#out").hidden = false;
-  [...new Set(rows.map(r => r.class))].sort().forEach(c => $("#fc").add(new Option(c, c)));
+  rows = await r.json();
+  const rr = await rpc("astley_y11_roster_get", { passcode: $("#pc").value }); if (rr.ok) roster = await rr.json();
+  rows.forEach(x => { const p = match(x); x.pid = p ? p.id : null; if (p) x.pname = p.first + " " + p.last });
+  $("#login").hidden = true; $("#out").hidden = false;
+  [...new Set([...roster.classes.map(c => c.class), ...rows.map(r => r.class)])].sort().forEach(c => $("#fc").add(new Option(teachers(c) ? c + " (" + teachers(c) + ")" : c, c)));
   U.forEach(u => $("#fu").add(new Option(u.code + " " + u.name, u.code)));
   draw();
 };
 $("#pc").onkeydown = e => { if (e.key === "Enter") $("#go").click() };
-$("#fc").onchange = $("#fu").onchange = $("#wf").onchange = () => draw();
+$("#fc").onchange = $("#fu").onchange = $("#ft").onchange = $("#wf").onchange = () => draw();
 function draw() {
-  const c = $("#fc").value, uf = $("#fu").value, R = rows.filter(r => (!c || r.class === c) && (!uf || r.unit === uf));
-  const pupils = [...new Set(R.map(r => r.class + "|" + r.pupil))].sort(), units = uf ? U.filter(u => u.code === uf) : U;
-  $("#grid").innerHTML = pupils.length ? `<table><tr><th>Class</th><th>Pupil</th>${units.map(u => `<th title="${esc(u.name)}">${u.code}</th>`).join("")}</tr>${pupils.map(k => { const [cl, p] = k.split("|"); return `<tr><td>${esc(cl)}</td><td>${esc(p)}</td>${units.map(u => { const t = R.filter(r => r.pupil === p && r.class === cl && r.unit === u.code && r.activity === "unit"); if (!t.length) return "<td>-</td>"; const b = Math.max(...t.map(pc)); return `<td class="${cls(b)}">${b}%</td>` }).join("")}</tr>` }).join("")}</table>` : "No results yet.";
+  const c = $("#fc").value, uf = $("#fu").value, tf = $("#ft").value, units = uf ? U.filter(u => u.code === uf) : U;
+  const tgt = new Set(roster.pupils.filter(p => p.target).map(p => p.id));
+  const R = rows.filter(r => (!c || r.class === c) && (!uf || r.unit === uf) && (!tf || tgt.has(r.pid)));
+  const pc0 = roster.pupils.filter(p => (!c || p.class === c) && (!tf || p.target));
+  const lines = [...pc0.map(p => ({ key: "p" + p.id, cl: p.class, name: p.first + " " + p.last, p, rs: R.filter(r => r.pid === p.id) })),
+    ...[...new Set(R.filter(r => !r.pid).map(r => r.class + "|" + r.pupil))].sort().map(k => { const [cl, n] = k.split("|"); return { key: k, cl, name: n, p: null, rs: R.filter(r => !r.pid && r.class === cl && r.pupil === n) } })];
+  const cell = (rs, code) => { const t = rs.filter(r => r.unit === code && r.activity === "unit"); if (!t.length) return "<td>-</td>"; const b = Math.max(...t.map(pc)); return `<td class="${cls(b)}">${b}%</td>` };
+  $("#grid").innerHTML = lines.length ? `<table><tr><th></th><th>Class</th><th>Pupil</th><th>Minimum target</th><th>Activities done</th>${units.map(u => `<th title="${esc(u.name)}">${u.code}</th>`).join("")}</tr>${lines.map(L => `<tr class="${L.p ? "" : "nl"}"><td>${L.p ? `<button class="star ${L.p.target ? "" : "off"}" data-id="${L.p.id}" title="Target pupil">★</button>` : ""}</td><td>${esc(L.cl)}</td><td>${esc(L.name)}${L.p && L.p.tier === "Higher" ? ' <span class="muted">(Higher)</span>' : ""}</td><td>${esc(L.p ? L.p.min_target || "" : "")}</td><td>${L.rs.length || "-"}</td>${units.map(u => cell(L.rs, u.code)).join("")}</tr>`).join("")}</table>` : "No results yet.";
+  $("#grid").querySelectorAll(".star").forEach(b => b.onclick = async () => {
+    const p = roster.pupils.find(x => x.id === +b.dataset.id), on = !p.target;
+    const r = await rpc("astley_y11_set_target", { passcode: $("#pc").value, pupil_id: p.id, is_target: on });
+    if (r.ok) { p.target = on; draw() } else alert("Not saved. Try again.");
+  });
+  const CL = [...new Set([...roster.classes.map(x => x.class), ...rows.map(r => r.class)])].sort().filter(x => !c || x === c);
+  $("#classes").innerHTML = CL.length ? `<table><tr><th>Class</th><th>Teachers</th><th>Pupils on list</th><th>Pupils who have used it</th><th>Activities done</th><th>End of unit tests</th><th>Last used</th></tr>${CL.map(k => { const rk = R.filter(r => r.class === k), last = rk.length ? new Date(Math.max(...rk.map(r => +new Date(r.created_at)))).toLocaleDateString("en-GB") : "-";
+    return `<tr><td>${esc(k)}</td><td>${esc(teachers(k))}</td><td>${roster.pupils.filter(p => p.class === k && (!tf || p.target)).length}</td><td>${new Set(rk.map(r => r.pid || r.pupil)).size}</td><td>${rk.length}</td><td>${rk.filter(r => r.activity === "unit").length}</td><td>${last}</td></tr>` }).join("")}</table>` : "Nothing yet.";
   const cnt = {}, seen = {}; R.filter(r => ["topic", "skills", "unit"].includes(r.activity)).forEach(r => (r.wrong || []).forEach(id => cnt[id] = (cnt[id] || 0) + 1));
   const top = Object.entries(cnt).filter(([id]) => Q[id]).sort((a, b) => b[1] - a[1]).slice(0, 15);
   $("#weak").innerHTML = top.length ? `<table><tr><th>Times wrong</th><th>Spec</th><th>Question</th><th>Answer</th></tr>${top.map(([id, n]) => `<tr><td>${n}</td><td>${esc(Q[id].spec)}</td><td style="white-space:normal">${esc(Q[id].q)}</td><td style="white-space:normal">${esc(Q[id].a)}</td></tr>`).join("")}</table>` : "Nothing yet.";
   const W = R.filter(r => r.activity === "saq" || r.activity === "six");
   const show = $("#wf").value, W2 = W.filter(r => show === "all" || (show === "todo" ? r.teacher_mark == null : r.teacher_mark != null));
   $("#written").innerHTML = W2.length ? W2.slice(0, 150).map(r => { const q = Q[r.item] || {}; const scheme = q.points ? (typeof q.points[0] === "string" ? q.points : q.points.map(p => p.p)) : [];
-    return `<div class="ans"><div class="row" style="justify-content:space-between"><b>${esc(r.pupil)} · ${esc(r.class)}</b><span class="muted">${new Date(r.created_at).toLocaleDateString("en-GB")}</span></div>
+    return `<div class="ans"><div class="row" style="justify-content:space-between"><b>${esc(r.pname || r.pupil)} · ${esc(r.class)}</b>${tgt.has(r.pid) ? " ★" : ""}<span class="muted">${new Date(r.created_at).toLocaleDateString("en-GB")}</span></div>
     <p style="margin:6px 0"><b>Q:</b> ${esc(q.q || r.item)} <span class="muted">[${r.total}]</span></p>
     <div class="pupil">${esc(r.answer || "(no text saved)")}</div>
     <details><summary>Mark scheme</summary><ul>${scheme.map(p => `<li>${esc(p)}</li>`).join("")}</ul>${q.model ? `<p><b>Model answer:</b> ${esc(q.model)}</p>` : ""}${r.activity === "six" ? `<p class="muted">${window.APP_DATA.levels.map(l => esc(l.text)).join("<br>")}</p>` : ""}</details>
@@ -83,7 +113,7 @@ function draw() {
     if (r.ok) { const row = rows.find(x => x.id === id); row.teacher_mark = +m; row.teacher_comment = c; ok.textContent = "Saved." } else ok.textContent = "Not saved. Try again.";
   });
   const names = { diagnostic: "Quick check", keywords: "Word check", topic: "Topic test", skills: "Skills test", unit: "End of unit test", saq: "Short answer", six: "6 mark" };
-  $("#recent").innerHTML = R.length ? `<table><tr><th>When</th><th>Class</th><th>Pupil</th><th>Unit</th><th>Activity</th><th>Score</th></tr>${R.slice(0, 60).map(r => `<tr><td>${new Date(r.created_at).toLocaleString("en-GB", { dateStyle: "short", timeStyle: "short" })}</td><td>${esc(r.class)}</td><td>${esc(r.pupil)}</td><td>${esc(r.unit)}</td><td>${names[r.activity] || r.activity}</td><td class="${cls(pc(r))}">${r.score}/${r.total}</td></tr>`).join("")}</table>` : "Nothing yet.";
+  $("#recent").innerHTML = R.length ? `<table><tr><th>When</th><th>Class</th><th>Pupil</th><th>Unit</th><th>Activity</th><th>Score</th></tr>${R.slice(0, 60).map(r => `<tr><td>${new Date(r.created_at).toLocaleString("en-GB", { dateStyle: "short", timeStyle: "short" })}</td><td>${esc(r.class)}</td><td>${esc(r.pname || r.pupil)}</td><td>${esc(r.unit)}</td><td>${names[r.activity] || r.activity}</td><td class="${cls(pc(r))}">${r.score}/${r.total}</td></tr>`).join("")}</table>` : "Nothing yet.";
 }
 $("#csv").onclick = () => {
   const h = ["created_at", "class", "pupil", "unit", "activity", "item", "score", "total", "teacher_mark", "teacher_comment", "answer"], q = v => '"' + String(v ?? "").replace(/"/g, '""') + '"';

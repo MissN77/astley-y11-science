@@ -59,9 +59,11 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:24px 16px}
 <main id="app"></main>
 <footer>AQA GCSE Combined Science (8464), Foundation tier</footer>
 <script src="data.js"></script>
+<script src="live.js"></script>
 <script>
 const SB = "https://pimhwskthibxkpfjlkfu.supabase.co", KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBpbWh3c2t0aGlieGtwZmpsa2Z1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODE2NDEzNjksImV4cCI6MjA5NzIxNzM2OX0.urlGrk-K0o7H3Us3sOizvZ4-S8SAB2uULHAGGYro4RY";
 const D = window.APP_DATA, $ = s => document.querySelector(s), app = $("#app");
+if (window.LIVE_UNITS) D.units = D.units.filter(u => window.LIVE_UNITS.includes(u.code));
 const CLASSES = ["11X/Sc1", "11X/Sc2", "11X/Sc3", "11Y/Sc1", "11Y/Sc2", "11Y/Sc3"];
 const store = { get(k, d) { try { return JSON.parse(localStorage.getItem("ay11_" + k)) ?? d } catch { return d } },
                 set(k, v) { try { localStorage.setItem("ay11_" + k, JSON.stringify(v)) } catch {} } };
@@ -85,11 +87,14 @@ const pointMet = (ans, groups) => { const a = norm(ans); return groups.some(g =>
 
 function signIn() {
   const me = store.get("me", {});
-  app.innerHTML = `<h2>Welcome</h2><p class="muted">Type your first name and the first letter of your surname, then pick your class. Your teacher will see your scores.</p>
-  <div class="card"><label>Name (for example Amira K)<input id="nm" maxlength="30" value="${esc(me.name || "")}"></label>
+  app.innerHTML = `<h2>Welcome</h2><p class="muted">Type your first name and surname, then pick your class. Your teacher will see your scores.</p>
+  <div class="card"><label>First name<input id="fn" maxlength="30" autocomplete="given-name" value="${esc(me.first || "")}"></label>
+  <p><label>Surname<input id="ln" maxlength="30" autocomplete="family-name" value="${esc(me.last || "")}"></label></p>
   <p><label>Class<select id="cl">${CLASSES.map(c => `<option ${me.cls === c ? "selected" : ""}>${c}</option>`).join("")}</select></label></p>
   <button id="go">Start</button></div>`;
-  $("#go").onclick = () => { const name = $("#nm").value.trim().replace(/\s+/g, " "); if (name.length < 2) { $("#nm").focus(); return } store.set("me", { name, cls: $("#cl").value }); home() };
+  $("#go").onclick = () => { const t = id => $(id).value.trim().replace(/\s+/g, " "), first = t("#fn"), last = t("#ln");
+    if (first.length < 2) { $("#fn").focus(); return } if (last.length < 2) { $("#ln").focus(); return }
+    store.set("me", { name: first + " " + last, first, last, cls: $("#cl").value }); home() };
 }
 function header() { const me = store.get("me", null); $("#who").innerHTML = me ? `${esc(me.name)} · ${esc(me.cls)} · <a href="#" id="chg" style="color:#fff">change</a>` : ""; if (me) $("#chg").onclick = e => { e.preventDefault(); signIn() } }
 
