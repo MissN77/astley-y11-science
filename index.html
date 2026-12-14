@@ -107,11 +107,18 @@ function home() {
   app.querySelectorAll(".unit").forEach(el => el.onclick = () => unitPage(el.dataset.c));
 }
 
+function videos(u) {
+  app.innerHTML = `<div class="top"><button class="ghost" id="bk">← ${esc(u.name)}</button></div><h2>Videos</h2><p class="muted">Watch with a pen ready. Pause when the video asks you to try a question.</p>
+  ${window.UNIT_VIDEOS[u.code].map(([id, t]) => `<div class="card"><b>${esc(t)}</b><div style="position:relative;padding-top:56.25%;margin-top:8px"><iframe src="https://www.youtube-nocookie.com/embed/${id}?rel=0" title="${esc(t)}" style="position:absolute;inset:0;width:100%;height:100%;border:0;border-radius:8px" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen loading="lazy"></iframe></div></div>`).join("")}`;
+  $("#bk").onclick = () => unitPage(u.code);
+}
+
 function unitPage(code) {
   header(); location.hash = code; const u = unitBy(code); window.scrollTo(0, 0);
   const b = k => best(code + ":" + k) != null ? `<div class="best">Best: ${best(code + ":" + k)}%</div>` : "";
   const steps = [
     ["Learn the key words", `${u.keywords.length} flashcards, then a quick word check.`, "kw", () => keywords(u)],
+    ...((window.UNIT_VIDEOS || {})[code] ? [["Watch the video" + (window.UNIT_VIDEOS[code].length > 1 ? "s" : ""), "Short revision video" + (window.UNIT_VIDEOS[code].length > 1 ? "s" : "") + " for this unit.", null, () => videos(u)]] : []),
     ["Quick check: what do you remember?", "5 questions on what you need before this unit.", "diag", () => runMCQ(u, "diagnostic", "Quick check", u.diag, null)],
     ["Topic tests", "Short tests on each part of the unit.", null, () => topics(u)],
     ["Skills test", "Maths, required practicals and data questions.", "skills", () => runMCQ(u, "skills", "Skills test", shuffle(u.mcq.filter(m => m.skill)).slice(0, 12), null)],
