@@ -85,6 +85,13 @@ const norm = t => " " + t.replace(/[₀-₉⁰¹²³⁴-⁹ₙ₊₋×÷]/g, c =
 function has(a, tok) { tok = norm(tok).trim(); if (/^[\d./ ]+$/.test(tok)) return new RegExp("(?<![\\w.])" + tok.replace(/[.*+?^${}()|[\]\\/]/g, "\\$&") + "(?!\\d|\\.\\d)").test(a); return a.includes(tok) }
 const pointMet = (ans, groups) => { const a = norm(ans); return groups.some(g => g.every(w => has(a, w))) };
 
+// 6 mark marker: suggests a point when most of its key words appear in the answer. The pupil checks each tick.
+const SIX_STOP = new Set("the a an and or of to in on is are be it its this that they their there than then by for with as at from into so can not does do has have more most less only also which when what how one two each some all any about because but if same make makes made used use uses using will out up both very much".split(" "));
+const SIX_SAME = { decrease: "less", reduc: "less", smaller: "less", lower: "less", fall: "less", fell: "less", drop: "less", increas: "more", higher: "more", bigger: "more", larger: "more", rise: "more", rose: "more", greater: "more", wast: "lost", los: "lost", efficiency: "efficient" };
+const sixStem = w => { w = w.replace(/ies$/, "y").replace(/(ing|ed|es|s|ly)$/, "").replace(/e$/, ""); return SIX_SAME[w] || w };
+const sixToks = t => norm(t).replace(/[^a-z0-9 ]/g, " ").split(/\s+/).filter(w => w.length > 2 && !SIX_STOP.has(w)).map(sixStem);
+const sixMet = (ans, p) => { const a = new Set(sixToks(ans)), k = [...new Set(sixToks(p))]; if (!k.length) return false; const hit = k.filter(w => a.has(w)).length; return hit >= Math.min(k.length, 2) && hit / k.length >= 0.6 };
+
 function signIn() {
   const me = store.get("me", {});
   app.innerHTML = `<h2>Welcome</h2><p class="muted">Type your first name and surname, then pick your class. Your teacher will see your scores.</p>
@@ -123,7 +130,7 @@ function unitPage(code) {
     ["Topic tests", "Short tests on each part of the unit.", null, () => topics(u)],
     ["Skills test", "Maths, required practicals and data questions.", "skills", () => runMCQ(u, "skills", "Skills test", shuffle(u.mcq.filter(m => m.skill)).slice(0, 12), null)],
     ["Short answer questions", `${u.saq.length} written questions. Type your answer, then mark it.`, null, () => saqList(u)],
-    ["6 mark questions", `${u.six.length} long answers. Write, then mark yourself against the checklist.`, null, () => sixList(u)],
+    ["6 mark questions", `${u.six.length} long answers. Write, and the app marks it against the checklist.`, null, () => sixList(u)],
     ["End of unit test", "20 questions from the whole unit.", "unit", () => runMCQ(u, "unit", "End of unit test", shuffle(u.mcq).slice(0, 20), null)],
   ];
   app.innerHTML = `<div class="top"><button class="ghost" id="bk">← All units</button></div>
@@ -221,7 +228,7 @@ function six(u, q) {
   $("#mk").onclick = () => {
     const ans = $("#ans").value.trim(); if (ans.length < 20) { $("#ans").focus(); return }
     $("#ans").readOnly = true; $("#mk").remove();
-    $("#res").innerHTML = `<h3>Tick each point you made clearly</h3>${q.points.map((p, i) => `<label class="pt"><input type="checkbox" data-i="${i}"><span>${esc(p)}</span></label>`).join("")}
+    $("#res").innerHTML = `<h3>Mark scheme</h3><p class="muted">Ticks show the points the app thinks you made. Change a tick if you disagree, then save.</p>${q.points.map((p, i) => `<label class="pt"><input type="checkbox" data-i="${i}" ${sixMet(ans, p) ? "checked" : ""}><span>${esc(p)}</span></label>`).join("")}
     <p class="muted">${D.levels.map(l => esc(l.text)).join("<br>")}</p><p id="sc"></p>
     <div class="model"><b>Model answer</b><br>${esc(q.model)}</div><button id="sv">Save my mark</button>`;
     const mark = () => Math.min(6, app.querySelectorAll(".pt input:checked").length);
