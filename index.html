@@ -87,10 +87,10 @@ const pointMet = (ans, groups) => { const a = norm(ans); return groups.some(g =>
 
 // 6 mark marker: suggests a point when most of its key words appear in the answer. The pupil checks each tick.
 const SIX_STOP = new Set("the a an and or of to in on is are be it its this that they their there than then by for with as at from into so can not does do has have more most less only also which when what how one two each some all any about because but if same make makes made used use uses using will out up both very much".split(" "));
-const SIX_SAME = { decrease: "less", reduc: "less", smaller: "less", lower: "less", fall: "less", fell: "less", drop: "less", increas: "more", higher: "more", bigger: "more", larger: "more", rise: "more", rose: "more", greater: "more", wast: "lost", los: "lost", efficiency: "efficient" };
+const SIX_SAME = { decrease: "less", reduc: "less", smaller: "less", lower: "less", fall: "less", fell: "less", drop: "less", increas: "more", higher: "more", bigger: "more", larger: "more", rise: "more", rose: "more", greater: "more", wast: "lost", los: "lost", efficiency: "efficient", piec: "layer", slic: "layer", sheet: "layer", strip: "layer", skin: "epidermi", tissu: "epidermi", cut: "peel", tak: "peel", put: "plac", add: "plac", drip: "drop", dye: "stain", iodin: "stain", cover: "coverslip", slip: "coverslip", bubbl: "air", knob: "wheel", dial: "wheel", lens: "objectiv", len: "objectiv", magnification: "power", zoom: "power", mak: "form", join: "bond", lowest: "lowest", smallest: "lowest", least: "lowest", weakest: "lowest", switch: "chang", mov: "chang", turn: "chang", refocus: "focus", focu: "focus", coars: "coars", big: "coars", fin: "fin", small: "fin" };
 const sixStem = w => { w = w.replace(/ies$/, "y").replace(/(ing|ed|es|s|ly)$/, "").replace(/e$/, ""); return SIX_SAME[w] || w };
 const sixToks = t => norm(t).replace(/[^a-z0-9 ]/g, " ").split(/\s+/).filter(w => w.length > 2 && !SIX_STOP.has(w)).map(sixStem);
-const sixMet = (ans, p) => { const a = new Set(sixToks(ans)), k = [...new Set(sixToks(p))]; if (!k.length) return false; const hit = k.filter(w => a.has(w)).length; return hit >= Math.min(k.length, 2) && hit / k.length >= 0.6 };
+const sixMet = (ans, p) => { const a = new Set(sixToks(ans)), k = [...new Set(sixToks(p))]; if (!k.length) return false; const hit = k.filter(w => a.has(w)).length; return hit >= Math.min(k.length, 2) && hit / k.length >= 0.5 };
 
 function signIn() {
   const me = store.get("me", {});
