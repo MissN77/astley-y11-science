@@ -10,6 +10,7 @@ for _m in (units_bio, units_chem, units_phys):
     _c.KEYWORDS.update(_m.KEYWORDS); _c.DIAG.update(_m.DIAG); _c.SAQ.update(_m.SAQ); _c.SIX.update(_m.SIX)
 UNITS = sorted(UNITS, key=lambda u: [int(x) for x in u[0].split(".")])
 from content import KEYWORDS, DIAG, SAQ, SIX, LEVELS
+from marking import SAQ_RULES, SIX_RULES
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SKILL = re.compile(r"\d|calculat|investigat|student|graph|apparatus|experiment|measure|punnett|ratio|\brf\b|equation|balance|test for|test a gas", re.I)
@@ -37,15 +38,30 @@ def check_mcq(where, q, a, wrong, ex):
 
 SUB = str.maketrans("₀₁₂₃₄₅₆₇₈₉⁰¹²³⁴⁵⁶⁷⁸⁹ₙ₊₋", "01234567890123456789n+-")
 def norm(t):
-    return " " + re.sub(r"\s+", " ", t.translate(SUB).lower().replace("×", "x").replace("÷", "/")) + " "
+    return " " + re.sub(r"\s+", " ", t.translate(SUB).lower().replace("×", "x").replace("÷", "/").replace("’", "'").replace("‘", "'")) + " "
 def has(ans, tok):
+    if len(tok) > 2 and tok[0] == "/" and tok[-1] == "/":
+        return re.search(tok[1:-1], ans) is not None
     tok = norm(tok).strip()
     if re.fullmatch(r"[\d./ ]+", tok):
         return re.search(r"(?<![\w.])" + re.escape(tok) + r"(?![\d]|\.\d)", ans) is not None
     return tok in ans
-def point_met(answer, groups):
-    a = norm(answer)
-    return any(all(has(a, w) for w in g) for g in groups)
+SPEAK = {"n": "and", "u": "you", "r": "are", "ur": "your", "wiv": "with", "wif": "with", "cos": "because", "coz": "because", "cuz": "because", "bc": "because", "bcos": "because", "becos": "because", "becuase": "because",
+  "thru": "through", "wen": "when", "wat": "what", "dont": "don't", "doesnt": "doesn't", "isnt": "isn't", "cant": "can't", "wont": "won't", "theres": "there's", "temp": "temperature", "temps": "temperatures", "exo": "exothermic", "endo": "endothermic", "perm": "permanent", "wotr": "water", "watr": "water", "wit": "with", "lik": "like", "alines": "aligns", "aline": "align", "frm": "from", "da": "the", "moar": "more", "irn": "iron", "steal": "steel", "infa": "infra", "goin": "going"}
+NUMS = {"two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7, "eight": 8, "nine": 9, "ten": 10, "eleven": 11, "twelve": 12, "fifteen": 15, "twenty": 20, "thirty": 30, "forty": 40, "fifty": 50}
+def words2num(t):
+    t = re.sub(r"([a-z]{3,})(shun|shon)\b", r"\1tion", t); t = re.sub(r"\b(a|one) hundred\b", "100", t)
+    return re.sub(r"\b[a-z]+\b", lambda m: str(NUMS[m.group(0)]) if m.group(0) in NUMS else m.group(0), t)
+def tidy(t):  # mirrors tidy() in index.html (the app also fixes misspellings; model answers need no spelling fix)
+    t = re.sub(r"\b(e\.g|i\.e|etc)\.", lambda m: m.group(0).replace(".", ""), t)
+    t = re.sub(r"\bexo ?thermic", "exothermic", t); t = re.sub(r"\bendo ?thermic", "endothermic", t)
+    t = re.sub(r"\b(m|metres|meters) ?(per|a|/) ?(s|sec|second)\b|\bm ?s-1\b", "m/s", t)
+    t = re.sub(r" point (\d)", r" 0.\1", t); t = re.sub(r"(^|[^\d])\.(\d)", r"\g<1>0.\2", t); t = re.sub(r"(\d) ?ms\b", r"\1 m/s", t)
+    t = re.sub(r"(\d+)\.(\d*?)0+(?!\d)", lambda m: m.group(1) + "." + m.group(2) if m.group(2) else m.group(1), t)
+    return re.sub(r"(?<![a-z0-9'/+])[a-z']+(?![a-z0-9'/+])", lambda m: SPEAK.get(m.group(0), m.group(0)), t)
+def point_met(answer, groups, block=()):
+    a = tidy(words2num(tidy(norm(answer))))
+    return any(all(has(a, w) for w in g) for g in groups) and not any(has(a, x) for x in block)
 
 def topic_of(spec):
     parts = spec.split(".")
@@ -77,13 +93,23 @@ for code, subj, name in UNITS:
         if not model.strip(): faults.append(f"{where}: no model answer")
         for p, groups in points:
             if not groups or any(not g for g in groups): faults.append(f"{where}: empty keyword group")
+        sid = f"{code}-s{i+1}"; rules = SAQ_RULES.get(sid, [{}] * len(points))
+        if len(rules) != len(points): faults.append(f"{where}: {len(rules)} marking rules for {len(points)} points")
+        pts = [{"p": p, "k": r.get("k", g), **({"x": r["x"]} if r.get("x") else {})} for (p, g), r in zip(points, rules)]
         # The model answer must earn full marks from its own keywords, or the marking is broken.
-        got = sum(1 for p, groups in points if point_met(model, groups))
+        got = sum(1 for pt in pts if point_met(model, pt["k"], pt.get("x", ())))
         if got != marks: faults.append(f"{where}: model answer only scores {got}/{marks} on its own keywords")
-        u["saq"].append({"id": f"{code}-s{i+1}", "q": q, "marks": marks, "points": [{"p": p, "k": g} for p, g in points], "model": model})
+        u["saq"].append({"id": sid, "q": q, "marks": marks, "points": pts, "model": model})
     for i, (q, pts, model, spec) in enumerate(SIX[code]):
         if len(pts) < 6: faults.append(f"{code} six {i+1}: fewer than 6 indicative points")
-        u["six"].append({"id": f"{code}-x{i+1}", "q": q, "points": pts, "model": model, "spec": spec})
+        xid = f"{code}-x{i+1}"; six = {"id": xid, "q": q, "points": pts, "model": model, "spec": spec}
+        if xid in SIX_RULES:
+            r = SIX_RULES[xid]
+            if len(r) != len(pts): faults.append(f"{code} six {i+1}: {len(r)} marking rules for {len(pts)} points")
+            six["rules"] = [{"k": x["k"], **({"x": x["x"]} if x.get("x") else {})} for x in r]
+            got = sum(1 for x in six["rules"] if point_met(model, x["k"], x.get("x", ())))
+            if got < len(pts) - 1: faults.append(f"{code} six {i+1}: model answer only meets {got}/{len(pts)} points")
+        u["six"].append(six)
     data["units"].append(u)
 
 used = {p for p in SKILLS if any(m["q"].startswith(p) for u in data["units"] for m in u["mcq"])}
@@ -102,6 +128,6 @@ NEG = [("5.6 saq 1", "cm3/s", 0), ("5.6 saq 1", "3", 1), ("6.6 saq 1", "100", 1)
 for where, ans, want in NEG:
     code, _, n = where.split(); n = int(n)
     q = next(u for u in data["units"] if u["code"] == code)["saq"][n - 1]
-    got = sum(1 for p in q["points"] if point_met(ans, p["k"]))
+    got = sum(1 for p in q["points"] if point_met(ans, p["k"], p.get("x", ())))
     if got > want or (want == 2 and got != 2): faults.append(f"matcher wrong on {where}: '{ans}' scored {got}, expected at most {want}")
 sys.exit(1 if faults else 0)

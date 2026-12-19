@@ -81,9 +81,34 @@ const best = key => store.get("best", {})[key];
 
 // Short answer marker: a point is suggested when all words of any one group appear. Mirrors tools/build_bank.py.
 const SUBS = { "₀":"0","₁":"1","₂":"2","₃":"3","₄":"4","₅":"5","₆":"6","₇":"7","₈":"8","₉":"9","⁰":"0","¹":"1","²":"2","³":"3","⁴":"4","⁵":"5","⁶":"6","⁷":"7","⁸":"8","⁹":"9","ₙ":"n","₊":"+","₋":"-","×":"x","÷":"/" };
-const norm = t => " " + t.replace(/[₀-₉⁰¹²³⁴-⁹ₙ₊₋×÷]/g, c => SUBS[c] || c).toLowerCase().replace(/\s+/g, " ") + " ";
-function has(a, tok) { tok = norm(tok).trim(); if (/^[\d./ ]+$/.test(tok)) return new RegExp("(?<![\\w.])" + tok.replace(/[.*+?^${}()|[\]\\/]/g, "\\$&") + "(?!\\d|\\.\\d)").test(a); return a.includes(tok) }
-const pointMet = (ans, groups) => { const a = norm(ans); return groups.some(g => g.every(w => has(a, w))) };
+const norm = t => " " + t.replace(/[₀-₉⁰¹²³⁴-⁹ₙ₊₋×÷]/g, c => SUBS[c] || c).replace(/[‘’]/g, "'").toLowerCase().replace(/\s+/g, " ") + " ";
+// A token written as /.../ is a pattern on the answer; "x" patterns block a point (e.g. an answer the wrong way round).
+function has(a, tok) { if (tok.length > 2 && tok[0] === "/" && tok.endsWith("/")) return new RegExp(tok.slice(1, -1)).test(a); tok = norm(tok).trim(); if (/^[\d./ ]+$/.test(tok)) return new RegExp("(?<![\\w.])" + tok.replace(/[.*+?^${}()|[\]\\/]/g, "\\$&") + "(?!\\d|\\.\\d)").test(a); return a.includes(tok) }
+// Pupils type on phones: tidy text-speak, units and trailing zeros, then fix misspelt words to the nearest word
+// the app knows (same first letter, one slip for short words, two for long ones). Mirrors tidy() in tools/build_bank.py.
+const SPEAK = { n: "and", u: "you", r: "are", ur: "your", wiv: "with", wif: "with", cos: "because", coz: "because", cuz: "because", bc: "because", bcos: "because", becos: "because", becuase: "because",
+  thru: "through", wen: "when", wat: "what", dont: "don't", doesnt: "doesn't", isnt: "isn't", cant: "can't", wont: "won't", theres: "there's", temp: "temperature", temps: "temperatures", exo: "exothermic", endo: "endothermic", perm: "permanent", wotr: "water", watr: "water", wit: "with", lik: "like", alines: "aligns", aline: "align", frm: "from", da: "the", moar: "more", irn: "iron", steal: "steel", infa: "infra", goin: "going", wiv: "with" };
+const NUMS = { two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12, fifteen: 15, twenty: 20, thirty: 30, forty: 40, fifty: 50 };
+function tidy(t) {
+  return t.replace(/\b(e\.g|i\.e|etc)\./g, m => m.replace(/\./g, "")).replace(/\bexo ?thermic/g, "exothermic").replace(/\bendo ?thermic/g, "endothermic")
+    .replace(/\b(m|metres|meters) ?(per|a|\/) ?(s|sec|second)\b|\bm ?s-1\b/g, "m/s").replace(/ point (\d)/g, " 0.$1").replace(/(^|[^\d])\.(\d)/g, "$10.$2").replace(/(\d) ?ms\b/g, "$1 m/s").replace(/(\d+)\.(\d*?)0+(?!\d)/g, (m, a, b) => b ? a + "." + b : a)
+    .replace(/(?<![a-z0-9'\/+])[a-z']+(?![a-z0-9'\/+])/g, w => SPEAK[w] || w);
+}
+// Second pass after spelling: endings like "respirashun", numbers in words ("seven", "a hundred"), then units again.
+const words2num = t => t.replace(/([a-z]{3,})(shun|shon)\b/g, "$1tion").replace(/\b(a|one) hundred\b/g, "100").replace(/\b[a-z]+\b/g, w => w in NUMS ? String(NUMS[w]) : w);
+let VOCAB = null, KEYV = null;
+const osa = (a, b) => { const d = []; for (let i = 0; i <= a.length; i++) { d[i] = [i]; for (let j = 1; j <= b.length; j++) d[i][j] = i ? Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1), i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1] ? d[i - 2][j - 2] + 1 : 99) : j } return d[a.length][b.length] };
+function spell(t) {
+  if (!VOCAB) { const words = x => (JSON.stringify(x).toLowerCase().match(/[a-z]{3,}/g) || []);
+    VOCAB = new Set(words(window.APP_DATA).concat("plant plants animal animals cooking heaters cobalt nickel weak strong little needle aligns".split(" ")));
+    KEYV = new Set(window.APP_DATA.units.flatMap(u => words(u.saq.map(q => [q.points, q.model])).concat(words(u.six.map(q => [q.points, q.rules || [], q.model]))))) }
+  // Words from the mark schemes win a tie, so "needel" becomes "needle", not "needed".
+  return t.replace(/[a-z]{4,}/g, w => { if (VOCAB.has(w)) return w; const lim = w.length <= 5 ? 1 : 2;
+    const near = set => { let best = null, bd = 9; for (const v of set) { if (v[0] !== w[0] || Math.abs(v.length - w.length) > lim) continue; const d = osa(w, v); if (d < bd) { bd = d; best = v } } return bd <= lim ? best : null };
+    return near(KEYV) || near(VOCAB) || w });
+}
+const marked = new Map(), ready = ans => { if (!marked.has(ans)) marked.set(ans, tidy(words2num(spell(tidy(norm(ans)))))); return marked.get(ans) };
+const pointMet = (ans, groups, block) => { const a = ready(ans); return groups.some(g => g.every(w => has(a, w))) && !(block || []).some(x => has(a, x)) };
 
 // 6 mark marker: suggests a point when most of its key words appear in the answer. The pupil checks each tick.
 const SIX_STOP = new Set("the a an and or of to in on is are be it its this that they their there than then by for with as at from into so can not does do has have more most less only also which when what how one two each some all any about because but if same make makes made used use uses using will out up both very much".split(" "));
@@ -208,7 +233,7 @@ function saq(u, q) {
     const ans = $("#ans").value.trim(); if (!ans) { $("#ans").focus(); return }
     $("#ans").readOnly = true; $("#mk").remove();
     $("#res").innerHTML = `<h3>Mark scheme</h3><p class="muted">Ticks show the marks the app thinks you earned. Change a tick if you disagree, then save.</p>
-    ${q.points.map((p, i) => `<label class="pt"><input type="checkbox" data-i="${i}" ${pointMet(ans, p.k) ? "checked" : ""}><span>${esc(p.p)}</span></label>`).join("")}
+    ${q.points.map((p, i) => `<label class="pt"><input type="checkbox" data-i="${i}" ${pointMet(ans, p.k, p.x) ? "checked" : ""}><span>${esc(p.p)}</span></label>`).join("")}
     <div class="model"><b>Model answer</b><br>${esc(q.model)}</div><p id="sc"></p><button id="sv">Save my mark</button>`;
     const upd = () => $("#sc").innerHTML = `<b>Your mark: ${app.querySelectorAll(".pt input:checked").length} / ${q.marks}</b>`;
     app.querySelectorAll(".pt input").forEach(x => x.onchange = upd); upd();
@@ -228,7 +253,7 @@ function six(u, q) {
   $("#mk").onclick = () => {
     const ans = $("#ans").value.trim(); if (ans.length < 20) { $("#ans").focus(); return }
     $("#ans").readOnly = true; $("#mk").remove();
-    $("#res").innerHTML = `<h3>Mark scheme</h3><p class="muted">Ticks show the points the app thinks you made. Change a tick if you disagree, then save.</p>${q.points.map((p, i) => `<label class="pt"><input type="checkbox" data-i="${i}" ${sixMet(ans, p) ? "checked" : ""}><span>${esc(p)}</span></label>`).join("")}
+    $("#res").innerHTML = `<h3>Mark scheme</h3><p class="muted">Ticks show the points the app thinks you made. Change a tick if you disagree, then save.</p>${q.points.map((p, i) => `<label class="pt"><input type="checkbox" data-i="${i}" ${(q.rules ? pointMet(ans, q.rules[i].k, q.rules[i].x) : sixMet(ans, p)) ? "checked" : ""}><span>${esc(p)}</span></label>`).join("")}
     <p class="muted">${D.levels.map(l => esc(l.text)).join("<br>")}</p><p id="sc"></p>
     <div class="model"><b>Model answer</b><br>${esc(q.model)}</div><button id="sv">Save my mark</button>`;
     const mark = () => Math.min(6, app.querySelectorAll(".pt input:checked").length);

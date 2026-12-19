@@ -520,7 +520,7 @@ SIX = {
     "The current produces a magnetic field",
     "Add an iron core inside the coil",
     "Increase the current to make it stronger",
-    "The iron core increases the strength; the electromagnet can be switched off",
+    "More turns of wire or an iron core make it stronger; the electromagnet can be switched off",
   ], "Wind insulated wire into a coil to make a solenoid and connect it to a power supply. When a current flows, a magnetic field forms, strong and uniform inside the coil. Put an iron nail inside the coil as a core, because this makes the field stronger. Increasing the current also makes the electromagnet stronger. Turning off the current switches the magnetism off.", "6.7.2.1"),
  ],
 }

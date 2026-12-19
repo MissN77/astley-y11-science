@@ -1,0 +1,136 @@
+
+4.1-s1 [2 marks] Give two differences between a plant cell and an animal cell.
+  mark point: Plant cells have a cell wall
+  mark point: Plant cells have chloroplasts / a permanent vacuole
+
+4.1-s2 [2 marks] An image of a cell is 30 mm wide. The magnification is x100. Calculate the real width of the cell (real size = image size ÷ magnification).
+  mark point: Working: 30 ÷ 100, or the correct answer
+  mark point: 0.3 mm
+
+4.1-s3 [2 marks] Define osmosis.
+  mark point: Movement of water
+  mark point: Through a partially permeable membrane, from dilute to concentrated solution
+
+4.1-s4 [2 marks] Explain why root hair cells need active transport.
+  mark point: Mineral ions are more concentrated in the root than in the soil / against concentration gradient
+  mark point: Active transport uses energy from respiration
+
+4.1-x1 [6 marks, one per point] Describe how to use a light microscope to look at onion cells.
+  point: Peel a thin layer of onion epidermis
+  point: Place it on a slide with a drop of iodine stain
+  point: Lower a coverslip at an angle to avoid air bubbles
+  point: Start with the lowest power objective lens
+  point: Focus using the coarse then fine focusing wheel
+  point: Switch to a higher power objective and refocus
+
+4.1-x2 [6 marks, one per point] Describe how to investigate the effect of sugar solution concentration on the mass of potato pieces.
+  point: Cut equal-sized potato cylinders with a cork borer
+  point: Weigh each cylinder at the start
+  point: Put each cylinder in a different sugar concentration
+  point: Leave for the same time, e.g. 24 hours
+  point: Remove, blot dry and reweigh
+  point: Calculate the percentage change in mass
+
+5.5-s1 [2 marks] Define an endothermic reaction and give an example.
+  mark point: Takes in energy from the surroundings / temperature falls
+  mark point: Example: thermal decomposition / citric acid + sodium hydrogencarbonate / photosynthesis
+
+5.5-s2 [2 marks] A reaction starts at 18 °C and ends at 25 °C. Calculate the temperature change and say if it is exothermic or endothermic.
+  mark point: Temperature change 7 °C
+  mark point: Exothermic
+
+5.5-s3 [2 marks] Describe the reaction profile for an exothermic reaction.
+  mark point: Products are lower in energy than reactants
+  mark point: There is a hump showing the activation energy
+
+5.5-s4 [2 marks] Give two ways to make the temperature change practical more accurate.
+  mark point: Use a polystyrene cup / lid / insulation
+  mark point: Repeat and calculate a mean / stir / use a more precise thermometer
+
+5.5-x1 [6 marks, one per point] Describe how to investigate the temperature change when different volumes of sodium hydroxide are added to hydrochloric acid.
+  point: Measure 30 cm³ of acid into a polystyrene cup in a beaker
+  point: Record the starting temperature
+  point: Add 5 cm³ of sodium hydroxide and stir
+  point: Record the highest temperature
+  point: Repeat, adding 5 cm³ at a time
+  point: Calculate temperature changes and plot a graph
+
+5.5-x2 [6 marks, one per point] Compare exothermic and endothermic reactions, giving examples and uses.
+  point: Exothermic reactions transfer energy to the surroundings
+  point: The temperature of the surroundings rises
+  point: Examples: combustion, neutralisation, oxidation
+  point: Endothermic reactions take in energy and the temperature falls
+  point: Examples: thermal decomposition, citric acid + sodium hydrogencarbonate
+  point: Uses: hand warmers (exo) and sports cold packs (endo)
+
+6.6-s1 [2 marks] A wave has a frequency of 25 Hz and a wavelength of 4 m. Calculate its speed (wave speed = frequency x wavelength). Give the unit.
+  mark point: Working: 25 x 4, or the correct answer
+  mark point: Answer 100 m/s
+
+6.6-s2 [2 marks] Describe the difference between a transverse wave and a longitudinal wave.
+  mark point: Transverse: oscillations at right angles (perpendicular) to energy transfer
+  mark point: Longitudinal: oscillations parallel to energy transfer
+
+6.6-s3 [2 marks] A wave has a period of 0.25 s. Calculate its frequency (period = 1 ÷ frequency).
+  mark point: Working: 1 ÷ 0.25, or the correct answer
+  mark point: 4 Hz
+
+6.6-s4 [2 marks] Give one use of microwaves and one use of infrared.
+  mark point: Microwaves: satellite communications / cooking
+  mark point: Infrared: heaters / cooking / infrared cameras
+
+6.6-s5 [2 marks] Explain why X-rays and gamma rays are dangerous.
+  mark point: They are ionising
+  mark point: Can cause mutation of genes / cancer
+
+6.6-x1 [6 marks, one per point] Describe a method to measure the speed of water waves in a ripple tank.
+  point: Set up a ripple tank with a vibrating bar and a lamp above to make shadows
+  point: Place a ruler next to the shadows / use a screen
+  point: Measure the length across several (e.g. 10) waves and divide to find the wavelength
+  point: Count the waves passing a point in 10 s and divide by 10 to find the frequency
+  point: Calculate speed using v = f λ
+  point: Use a low frequency / take a photo to make measuring easier
+
+6.6-x2 [6 marks, one per point] Describe the uses and dangers of different parts of the electromagnetic spectrum.
+  point: Radio waves: television and radio
+  point: Microwaves: satellite communications and cooking
+  point: Infrared: heaters, cooking, infrared cameras
+  point: Visible light: fibre optics
+  point: Ultraviolet: energy efficient lamps, sun tanning; can age skin and cause skin cancer
+  point: X-rays and gamma: medical imaging and treatment; ionising, cause mutations and cancer
+
+6.7-s1 [2 marks] Describe the difference between a permanent magnet and an induced magnet.
+  mark point: Permanent magnet makes its own magnetic field
+  mark point: Induced magnet only becomes magnetic in a magnetic field / loses it when removed
+
+6.7-s2 [2 marks] Name two magnetic materials.
+  mark point: First correct metal (iron, steel, cobalt, nickel)
+  mark point: A second correct metal
+
+6.7-s3 [2 marks] Give two ways to make an electromagnet stronger.
+  mark point: Increase the current
+  mark point: Add an iron core / more turns of wire
+
+6.7-s4 [2 marks] Describe the magnetic field inside a solenoid.
+  mark point: Strong
+  mark point: Uniform (same strength and direction)
+
+6.7-s5 [2 marks] Explain how a compass gives evidence that the Earth's core is magnetic.
+  mark point: The compass needle is a small magnet
+  mark point: It lines up / points north along the Earth's magnetic field
+
+6.7-x1 [6 marks, one per point] Describe how to plot the magnetic field pattern around a bar magnet using a plotting compass.
+  point: Place the magnet on a sheet of paper and draw around it
+  point: Put the plotting compass near one pole
+  point: Mark a dot where the needle points
+  point: Move the compass so its tail is on the dot and mark again
+  point: Join the dots to make a field line and add arrows (N to S)
+  point: Repeat from different starting points to draw more field lines
+
+6.7-x2 [6 marks, one per point] Describe how to make an electromagnet and explain how to make it stronger.
+  point: Wrap a wire into a coil (solenoid)
+  point: Connect to a power supply so a current flows
+  point: The current produces a magnetic field
+  point: Add an iron core inside the coil
+  point: Increase the current to make it stronger
+  point: More turns of wire or an iron core make it stronger; the electromagnet can be switched off
